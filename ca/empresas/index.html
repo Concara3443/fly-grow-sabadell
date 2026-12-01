@@ -371,6 +371,7 @@ thead .pkgtag{display:block;margin-top:6px;font-family:var(--body);font-size:13p
       <h2>Reservi la seva participació</h2>
       <p>Indiqui'ns quin paquet li interessa i la persona de contacte. Li respondrem per correu electrònic.</p>
       <form class="emp-form" id="empForm">
+        <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="empWeb">Web</label><input type="text" id="empWeb" name="web" tabindex="-1" autocomplete="off"></div>
         <div class="emp-field"><label for="empEmpresa">Empresa</label><input id="empEmpresa" name="empresa" required maxlength="120" autocomplete="organization"></div>
         <div class="emp-field"><label for="empContacto">Persona de contacte</label><input id="empContacto" name="contacto" required maxlength="120" autocomplete="name"></div>
         <div class="emp-field"><label for="empEmail">Correu electrònic</label><input id="empEmail" name="email" type="email" required maxlength="200" autocomplete="email"></div>

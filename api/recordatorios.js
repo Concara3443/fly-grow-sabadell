@@ -1,10 +1,12 @@
 // Tarea diaria (systemd timer flyandgrow-recordatorios):
 //  1. reenvia los avisos al equipo que quedaron en cola porque Resend fallo
-//  2. si hoy toca, manda recordatorio / encuesta a todos los inscritos (una sola vez por persona y tipo)
+//  2. borra los perfiles de Entrevistas Express caducados (y todos al llegar la fecha de borrado)
+//  3. si hoy toca, manda recordatorio / encuesta a todos los inscritos (una sola vez por persona y tipo)
 // Uso: node recordatorios.js            -> tarea normal
 //      node recordatorios.js --dry-run  -> dice que haria, sin mandar nada
 const store = require('./store');
-const { recordatorio } = require('./emails');
+const entrevistas = require('./entrevistas');
+const { recordatorio, avisoEmpresasEntrevistas } = require('./emails');
 const { sendWithRetry } = require('./mailer');
 
 const FROM_EMAIL = process.env.FROM_EMAIL || 'Fly & Grow <onboarding@resend.dev>';
@@ -55,7 +57,9 @@ async function campana(tipo, soloEntrevistas) {
   }
   for (const r of destino) {
     if (DRY) continue;
-    const { subject, html, text } = recordatorio({ nombre: r.nombre, speedcheck: r.speedcheck, lang: r.lang, tipo });
+    let extra = {};
+    try { extra = await entrevistas.datosCorreo(r.email); } catch (err) { console.error('datos del correo:', err.message); }
+    const { subject, html, text } = recordatorio({ nombre: r.nombre, speedcheck: r.speedcheck, lang: r.lang, tipo, ...extra });
     try {
       await sendWithRetry({ from: FROM_EMAIL, to: r.email, reply_to: REPLY_TO_EMAIL, subject, html, text });
       store.append('enviados', { tipo, email: r.email });
@@ -66,9 +70,43 @@ async function campana(tipo, soloEntrevistas) {
   }
 }
 
+// a los perfiles aprobados: que empresas hay y enlace para elegirlas. De 4 a 2 dias antes de que acabe el plazo de la edicion
+async function avisoEmpresas() {
+  const ed = await entrevistas.edicionActiva();
+  if (!ed) return;
+  const antes = (n) => new Date(Date.parse(ed.elegir) - n * 86400000).toISOString().slice(0, 10);
+  if (hoy() < antes(4) || hoy() > antes(2)) return;
+  const empresas = await entrevistas.empresasDe(ed.id);
+  if (!empresas.length) return console.error('empresas: no hay ninguna publicada en el panel, no se avisa a nadie');
+  const tipo = `empresas-${ed.id}`;
+  const ya = new Set(store.readAll('enviados').filter((e) => e.tipo === tipo).map((e) => e.email));
+  const faltan = (await entrevistas.aprobados(ed.id)).filter((c) => !ya.has(c.email));
+  console.log(`${tipo}: ${faltan.length} por enviar; hoy salen ${Math.min(faltan.length, MAX_POR_DIA)}`);
+  for (const c of faltan.slice(0, MAX_POR_DIA)) {
+    if (DRY) continue;
+    try {
+      const m = avisoEmpresasEntrevistas({ nombre: c.nombre, empresas, elegir: ed.elegir, url: await entrevistas.enlaceEstudiante(c), lang: c.lang });
+      await sendWithRetry({ from: FROM_EMAIL, to: c.email, reply_to: REPLY_TO_EMAIL, ...m });
+      store.append('enviados', { tipo, email: c.email });
+    } catch (err) {
+      console.error(`${tipo}: no sale a`, c.email, ':', err.message);
+    }
+    await pausa(600);
+  }
+}
+
 (async () => {
   await reintentarAvisos();
+  if (!DRY) {
+    try {
+      console.log('entrevistas: perfiles borrados:', await entrevistas.purgar());
+    } catch (err) {
+      console.error('entrevistas: no se ha podido borrar lo caducado:', err.message);
+      process.exitCode = 1; // que el servicio salga en rojo, pero los recordatorios se mandan igual
+    }
+  }
+  try { await avisoEmpresas(); } catch (err) { console.error('empresas:', err.message); process.exitCode = 1; }
   const c = CAMPANAS.find((x) => hoy() >= x.desde && hoy() <= x.hasta);
   if (c) await campana(c.tipo, c.soloEntrevistas);
   else console.log(`hoy (${hoy()}) no toca ningun recordatorio`);
-})().catch((err) => { console.error(err); process.exit(1); });
+})().catch((err) => { console.error(err); process.exitCode = 1; }).finally(() => entrevistas.cerrar());

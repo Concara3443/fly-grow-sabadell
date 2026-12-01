@@ -398,6 +398,9 @@ p{text-wrap:pretty}
   "name": "Fly & Grow Sabadell",
   "description": "2º Congreso Aeronáutico Universitario, organizado por estudiantes del Grau en Gestió Aeronàutica de la UAB (Campus Sabadell).",
   "startDate": "2027-05-05T15:00:00+02:00",
+  "endDate": "2027-05-05T20:30:00+02:00",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://flyandgrow.es/#inscripcion" },
   "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
   "eventStatus": "https://schema.org/EventScheduled",
   "location": {
@@ -417,7 +420,7 @@ p{text-wrap:pretty}
     "@type": "Organization",
     "name": "Fly & Grow Sabadell",
     "url": "https://flyandgrow.es",
-    "sameAs": ["https://www.instagram.com/flyandgrow.sabadell/"]
+    "sameAs": ["https://www.instagram.com/flyandgrow.sabadell/", "https://www.linkedin.com/company/fly-and-grow"]
   }
 }
 </script>
@@ -530,7 +533,7 @@ p{text-wrap:pretty}
   <div class="container">
     <div class="galeria-head">
       <h2>Así fue la 1ª edición</h2>
-      <p>150 asistentes y 8 entidades del sector en una jornada en el Campus Sabadell.</p>
+      <p>150 asistentes y 8 entidades del sector en una jornada en el Campus Sabadell. <a href="https://www.uab.cat/es/ingenieria/noticias/20260504/flygrow-campus-sabadell-uab" target="_blank" rel="noopener">La noticia en la web de la UAB</a>.</p>
     </div>
     <div class="galeria">
       <figure class="g1"><img src="assets/fotos/equipo-800.webp" srcset="assets/fotos/equipo-800.webp 800w, assets/fotos/equipo-1600.webp 1600w" sizes="(max-width:640px) 100vw, 680px" width="800" height="525" alt="Equipo organizador de Fly & Grow Sabadell con las camisetas del congreso en el hall" loading="lazy" decoding="async"><figcaption>Equipo organizador</figcaption></figure>
@@ -613,10 +616,10 @@ p{text-wrap:pretty}
   <div class="container">
     <div class="speed-copy">
         <h2>Entrevistas Express</h2>
-        <p>Entrevistas de 5 a 10 minutos con empresas del sector el mismo día del congreso. Las empresas eligen a quién entrevistar antes del evento, a partir de los perfiles: <b>sin perfil, no hay entrevista.</b></p>
+        <p>Entrevistas de 5 a 10 minutos con empresas del sector el mismo día del congreso. Sube tu CV, elige empresas y espera a que te elijan. <b>Sin perfil no hay entrevista.</b></p>
         <ul class="speed-list">
           <li><span class="num">1</span><span><b>Crea tu perfil</b> con tu correo UAB, tu curso y tu CV antes del 25 de abril.</span></li>
-          <li><span class="num">2</span><span><b>Las empresas revisan</b> los perfiles y contactan antes del evento con quienes quieren entrevistar.</span></li>
+          <li><span class="num">2</span><span><b>Elige empresas</b> hasta el 3 de mayo. Solo verán tu CV las que elijas.</span></li>
           <li><span class="num">3</span><span><b>Entrevista</b> el día del congreso, en formato rotativo.</span></li>
         </ul>
     </div>
@@ -641,7 +644,7 @@ p{text-wrap:pretty}
       </div>
       <div class="pass-stub">
         <div class="pass-gate" id="eeGate" data-closed="Cerrado"><span class="lbl">Embarque</span><b>Abierto</b></div>
-        <a href="/entrevistas" class="btn pass-cta" target="_blank" rel="noopener">Crear mi perfil</a>
+        <a href="/entrevistas/" class="btn pass-cta" target="_blank" rel="noopener">Crear mi perfil</a>
       </div>
     </div>
     <p class="pass-fine">Sujeta a un mínimo de preinscripciones y a las plazas que ofrezca cada empresa.</p>
@@ -692,6 +695,7 @@ p{text-wrap:pretty}
       <div class="form-card" id="formCard">
         <div class="boardingstrip form-strip"><div><span class="lbl">Entrada</span><span class="val">0 €</span></div><div><span class="lbl">Abierto a</span><span class="val">Cualquier grado</span></div><div><span class="lbl">Inscripción</span><span class="val">1 minuto</span></div></div>
         <form class="form-fields" id="regForm">
+          <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="regWeb">Web</label><input type="text" id="regWeb" name="web" tabindex="-1" autocomplete="off"></div>
           <div class="field">
             <label for="nombre">Nombre completo</label>
             <input type="text" id="nombre" name="nombre" required maxlength="120" autocomplete="name">
@@ -702,7 +706,8 @@ p{text-wrap:pretty}
           </div>
           <div class="field">
             <label for="uni">Universidad / Grado</label>
-            <input type="text" id="uni" name="uni" required maxlength="160" placeholder="Ej: UAB, Gestió Aeronàutica">
+            <input type="text" id="uni" name="uni" required maxlength="160" list="unis" placeholder="Ej: UAB, Gestió Aeronàutica">
+            <datalist id="unis"><option value="UAB, Gestió Aeronàutica"><option value="UAB, Enginyeria Informàtica"><option value="UAB, Enginyeria de Dades"><option value="UAB, Enginyeria Química"><option value="UAB, Enginyeria de Telecomunicació"></datalist>
           </div>
           <div class="field checkbox-row">
             <input type="checkbox" id="speedcheck" name="speedcheck" aria-describedby="speedhint">
@@ -717,7 +722,7 @@ p{text-wrap:pretty}
           <div class="success-icon">✓</div>
           <h3 id="successTitle" tabindex="-1">Inscripción confirmada</h3>
           <p>Tu plaza para el 5 de mayo de 2027 a las 15:00 en el Campus Sabadell está confirmada. Hemos enviado la confirmación a <b id="successEmail"></b>. Si no la recibes en unos minutos, revisa la carpeta de correo no deseado.</p>
-          <p class="success-speed" id="successSpeed" hidden><b>Último paso para las Entrevistas Express:</b> <a href="/entrevistas" target="_blank" rel="noopener">crea tu perfil de candidato</a> con tu correo UAB antes del 25 de abril. Es la información que consultan las empresas para seleccionar a quién entrevistar.</p>
+          <p class="success-speed" id="successSpeed" hidden><b>Último paso para las Entrevistas Express:</b> <a href="/entrevistas/" target="_blank" rel="noopener">crea tu perfil de candidato</a> con tu correo UAB antes del 25 de abril. Lo revisamos y después eliges empresas.</p>
           <div class="success-cals">
             <a class="btn btn-outline" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Fly%20%26%20Grow%20Sabadell%202027&amp;dates=20270505T130000Z/20270505T183000Z&amp;ctz=Europe/Madrid&amp;details=2%C2%BA%20Congreso%20Aeron%C3%A1utico%20Universitario%20de%20la%20UAB.%20Una%20tarde%20con%20empresas%20del%20sector%20aeron%C3%A1utico%2C%20ponencias%2C%20mesa%20redonda%20con%20exalumnos%2C%20control%20a%C3%A9reo%20en%20directo%20con%20IVAO%20Espa%C3%B1a%20y%20Entrevistas%20Express.%0A%0APrograma%3A%0A15%3A00%20Apertura%3A%20stands%20y%20ponencias%0A17%3A30%20Charlas%20del%20sector%0A19%3A30%20Networking%20y%20Entrevistas%20Express%0A20%3A30%20Fin%20de%20la%20jornada%0A%0ALugar%3A%20Escola%20d%27Enginyeria%20UAB%2C%20Carrer%20dels%20Emprius%202%2C%2008202%20Sabadell%0AC%C3%B3mo%20llegar%3A%20https%3A//maps.app.goo.gl/AoXZpFzdLGN8G7he6%0A%0ASi%20vas%20a%20las%20Entrevistas%20Express%2C%20trae%20un%20par%20de%20CV%20impresos.%0AM%C3%A1s%20info%3A%20https%3A//flyandgrow.es%0A%0ANos%20vemos%20en%20pista.&amp;location=Escola%20d%27Enginyeria%20UAB%2C%20Carrer%20dels%20Emprius%202%2C%2008202%20Sabadell" target="_blank" rel="noopener">Google Calendar</a>
             <a class="btn btn-outline" href="assets/flyandgrow-2027.ics" download="flyandgrow-2027.ics">Apple Calendar / Outlook</a>
@@ -747,6 +752,7 @@ p{text-wrap:pretty}
       <div class="footer-contact">
         <a href="mailto:flyandgrow.sabadell@gmail.com">flyandgrow.sabadell@gmail.com</a>
         <a href="https://www.instagram.com/flyandgrow.sabadell/" target="_blank" rel="noopener">@flyandgrow.sabadell</a>
+        <a href="https://www.linkedin.com/company/fly-and-grow" target="_blank" rel="noopener">LinkedIn</a>
         <a class="addr" href="https://maps.app.goo.gl/AoXZpFzdLGN8G7he6" target="_blank" rel="noopener">Carrer dels Emprius, 2, 08202 Sabadell, Barcelona</a>
       </div>
     </div>
@@ -996,6 +1002,7 @@ regForm.addEventListener('submit', async (e) => {
     speedcheck: document.getElementById('speedcheck').checked,
     lang: document.documentElement.lang,
     ref: refGuardado(),
+    web: document.getElementById('regWeb').value,
   };
 
   try {

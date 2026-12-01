@@ -7,6 +7,7 @@ const GCAL = require('./gcal.json');
 const BASE = process.env.PUBLIC_URL || 'https://flyandgrow.es';
 const MAPS = 'https://maps.app.goo.gl/AoXZpFzdLGN8G7he6';
 const INSTAGRAM = 'https://www.instagram.com/flyandgrow.sabadell/';
+const LINKEDIN = 'https://www.linkedin.com/company/fly-and-grow';
 
 const C = { ink: '#223D58', night: '#0B1522', paper: '#EDEFF0', soft: '#5B6E82', line: '#DCE2E8', green: '#008539', greenBg: '#EAF5EE', sky: '#9CBBDC' };
 const DISPLAY = "'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',Arial,sans-serif";
@@ -66,7 +67,7 @@ function layout({ lang: l, preheader, photo, photoAlt, title, content, footer, p
     <tr><td style="padding:22px 28px 28px;border-top:1px solid ${C.line};font-family:${BODY};font-size:12.5px;line-height:1.6;color:${C.soft}">
       ${footer}<br>
       Escola d'Enginyeria UAB, Carrer dels Emprius 2, 08202 Sabadell<br>
-      <a href="${INSTAGRAM}" style="color:${C.soft}">@flyandgrow.sabadell</a>&nbsp;&nbsp;&nbsp;<a href="${home(l)}privacidad/" style="color:${C.soft}">${privacy}</a>
+      <a href="${INSTAGRAM}" style="color:${C.soft}">Instagram</a>&nbsp;&nbsp;&nbsp;<a href="${LINKEDIN}" style="color:${C.soft}">LinkedIn</a>&nbsp;&nbsp;&nbsp;<a href="${home(l)}privacidad/" style="color:${C.soft}">${privacy}</a>
     </td></tr>
   </table>
 </td></tr></table>
@@ -215,7 +216,7 @@ const S = {
   },
 };
 
-function confirmacion({ nombre, speedcheck, lang: lg, codigo }) {
+function confirmacion({ nombre, speedcheck, lang: lg, codigo, perfil, entrada }) {
   const l = lang(lg); const s = S[l]; const t = s.confirm;
   const n = escapeHtml(firstName(nombre));
   // enlace personal de invitacion (el codigo lo calcula store.codigo a partir del email)
@@ -232,7 +233,8 @@ function confirmacion({ nombre, speedcheck, lang: lg, codigo }) {
       <p style="margin:0 0 6px">${s.hello(n)}</p>
       <p style="margin:0 0 20px">${t.lead}</p>
       ${board(s.board)}
-      ${speedcheck ? greenBox(s.speedTitle, s.speedText, `${BASE}/entrevistas`, s.speedBtn) : ''}
+      ${speedcheck ? greenBox(s.speedTitle, s.speedText, perfil || `${BASE}/entrevistas/${l === 'ca' ? '?l=ca' : ''}`, s.speedBtn) : ''}
+      ${bloqueQr(l, entrada)}
       ${h2(t.calTitle)}
       <p style="margin:0 0 10px">${button(GCAL[l], t.gcal)}</p>
       <p style="margin:0;font-size:14px;color:${C.soft}">${t.calNote}</p>
@@ -244,7 +246,8 @@ function confirmacion({ nombre, speedcheck, lang: lg, codigo }) {
   const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo.jpg', photoAlt: s.photoAlt, title: t.title, content, footer: s.footer, privacy: s.privacy });
   const text = [
     s.hello(firstName(nombre)), t.intro, `${t.date}\n${s.where}`,
-    speedcheck ? `${s.speedTitle}: ${s.speedText}\n${BASE}/entrevistas` : '',
+    speedcheck ? `${s.speedTitle}: ${s.speedText}\n${perfil || `${BASE}/entrevistas/${l === 'ca' ? '?l=ca' : ''}`}` : '',
+    entrada ? `${Q[l].titulo}: ${BASE}/entrada/#${entrada}` : '',
     `${t.calText}: ${GCAL[l]}\n${t.calText2}`,
     `${s.progBtn}: ${home(l)}#programa`,
     refUrl ? `${s.invTitle}: ${s.invText.replace(/&amp;/g, '&')}\n${refUrl}` : '',
@@ -254,15 +257,15 @@ function confirmacion({ nombre, speedcheck, lang: lg, codigo }) {
 }
 
 // recordatorios y encuesta: tipo = 'semana' | 'dia' | 'encuesta'
-function recordatorio({ nombre, speedcheck, lang: lg, tipo }) {
+function recordatorio({ nombre, speedcheck, lang: lg, tipo, entrada, turnos, certificado }) {
   const l = lang(lg); const s = S[l]; const t = s[tipo];
   if (!t) throw new Error(`tipo de recordatorio desconocido: ${tipo}`);
   const n = escapeHtml(firstName(nombre));
   let content = `<p style="margin:0 0 6px">${s.hello(n)}</p><p style="margin:0 0 20px">${t.lead}</p>`;
   const text = [s.hello(firstName(nombre)), t.lead.replace(/&amp;/g, '&')];
   if (tipo === 'cierre') {
-    content += `<p style="margin:0 0 10px">${button(`${BASE}/entrevistas`, t.btn, C.green, '#ffffff')}</p><p style="margin:0;font-size:14px;color:${C.soft}">${t.note}</p>`;
-    text.push(`${BASE}/entrevistas\n${t.note}`);
+    content += `<p style="margin:0 0 10px">${button(`${BASE}/entrevistas/${l === 'ca' ? '?l=ca' : ''}`, t.btn, C.green, '#ffffff')}</p><p style="margin:0;font-size:14px;color:${C.soft}">${t.note}</p>`;
+    text.push(`${BASE}/entrevistas/${l === 'ca' ? '?l=ca' : ''}\n${t.note}`);
   } else if (tipo === 'semana') {
     content += board(s.board);
     content += `<p style="margin:20px 0 0">${button(`${home(l)}#programa`, s.progBtn)}&nbsp; ${outline(MAPS, s.mapBtn)}</p>`;
@@ -276,12 +279,114 @@ function recordatorio({ nombre, speedcheck, lang: lg, tipo }) {
     content += `<p style="margin:0 0 16px">${t.ask}</p><p style="margin:0">${button(`${BASE}/encuesta`, t.btn, C.green, '#ffffff')}</p>`;
     text.push(`${t.ask}\n${BASE}/encuesta`);
   }
+  if (tipo === 'dia') {
+    content += bloqueTurnos(l, turnos) + bloqueQr(l, entrada);
+    if (turnos?.length) text.push(`${Q[l].turnos}:\n${turnos.map((x) => `- ${x.inicio}, ${x.empresa}, ${Q[l].mesa} ${x.mesa}`).join('\n')}`);
+    if (entrada) text.push(`${Q[l].titulo}: ${BASE}/entrada/#${entrada}`);
+  }
+  if (tipo === 'encuesta' && certificado) {
+    content += `<p style="margin:16px 0 0">${outline(`${BASE}/certificado/#${certificado}`, Q[l].cert)}</p>`;
+    text.push(`${Q[l].cert}: ${BASE}/certificado/#${certificado}`);
+  }
   content += `<p style="margin:26px 0 0">${t.bye}<br>${s.sign}</p>`;
   text.push(`${t.bye}\n${s.signText}`);
   const photo = tipo === 'encuesta' ? 'equipo.jpg' : 'ponencia.jpg';
   const html = layout({ lang: l, preheader: t.preheader, photo, photoAlt: s.photoAlt, title: t.title, content, footer: s.footer, privacy: s.privacy });
   return { subject: t.subject, html, text: text.join('\n\n') };
 }
+
+// ---------- Entrevistas Express ----------
+const dia = (iso, l) => new Intl.DateTimeFormat(l, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+const PIE = {
+  es: { perfil: 'Recibes este correo por tu perfil de Entrevistas Express en flyandgrow.es. Puedes responder a este mensaje.', empresa: 'Recibe este correo porque su empresa participa en las Entrevistas Express. Puede responder a este mensaje.' },
+  ca: { perfil: "Reps aquest correu pel teu perfil d'Entrevistes Express a flyandgrow.es. Pots respondre aquest missatge.", empresa: 'Rep aquest correu perquè la seva empresa participa a les Entrevistes Express. Pot respondre aquest missatge.' },
+};
+// cuerpo comun: saludo, parrafos (texto plano, se escapan), lista opcional, boton y nota
+function correoEE({ l, subject, title, hola, parrafos, lista = [], url, btn, nota, pie }) {
+  const s = S[l];
+  const content = `
+      ${hola ? `<p style="margin:0 0 6px">${escapeHtml(hola)}</p>` : ''}
+      ${parrafos.map((x) => `<p style="margin:0 0 14px;white-space:pre-line">${escapeHtml(x)}</p>`).join('')}
+      ${lista.length ? `<ul style="margin:0 0 18px;padding-left:20px">${lista.map((x) => `<li style="margin:4px 0">${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
+      <p style="margin:6px 0 10px">${button(url, btn, C.green, '#ffffff')}</p>
+      ${nota ? `<p style="margin:0;font-size:14px;color:${C.soft}">${escapeHtml(nota)}</p>` : ''}
+      <p style="margin:26px 0 0">${s.sign}</p>`;
+  const html = layout({ lang: l, preheader: parrafos[0], photo: 'ponencia.jpg', photoAlt: s.photoAlt, title, content, footer: PIE[l][pie], privacy: s.privacy });
+  return { subject, html, text: [hola, ...parrafos, lista.map((x) => `- ${x}`).join('\n'), url, nota, s.signText].filter(Boolean).join('\n\n') };
+}
+
+function enlaceEntrevistas({ url, edicion, lang: lg }) {
+  const l = lang(lg);
+  return correoEE({ l, url, pie: 'perfil', ...(l === 'ca' ? {
+    subject: 'Entra al teu perfil d\'Entrevistes Express', title: 'El teu accés',
+    parrafos: [`Aquest és el teu accés a les Entrevistes Express de ${edicion}. Val durant 7 dies.`],
+    btn: 'Entrar al meu perfil', nota: "No has demanat aquest accés? No cal que facis res.",
+  } : {
+    subject: 'Entra en tu perfil de Entrevistas Express', title: 'Tu acceso',
+    parrafos: [`Este es tu acceso a las Entrevistas Express de ${edicion}. Vale durante 7 días.`],
+    btn: 'Entrar en mi perfil', nota: '¿No has pedido este acceso? No tienes que hacer nada.',
+  }) });
+}
+
+// resultado de la revision de la organizacion: aprobado | cambios
+function revisionPerfil({ nombre, estado, motivo, elegir, url, lang: lg }) {
+  const l = lang(lg); const hola = S[l].hello(firstName(nombre));
+  const ok = estado === 'aprobado';
+  const t = l === 'ca' ? {
+    subject: ok ? 'El teu perfil està aprovat' : 'Cal corregir el teu perfil', title: ok ? 'Perfil aprovat' : 'Falta un canvi',
+    parrafos: ok ? [`Hem revisat el teu perfil i tot és correcte. Pots triar empreses fins al ${dia(elegir, 'ca')}.`] : ["Hem revisat el teu perfil i abans d'ensenyar-lo a les empreses cal corregir això:", motivo],
+    btn: ok ? 'Triar empreses' : 'Corregir el perfil', nota: "Si la sessió ha caducat, et demanarem el correu UAB per enviar-te un accés nou.",
+  } : {
+    subject: ok ? 'Tu perfil está aprobado' : 'Hay que corregir tu perfil', title: ok ? 'Perfil aprobado' : 'Falta un cambio',
+    parrafos: ok ? [`Hemos revisado tu perfil y está todo correcto. Puedes elegir empresas hasta el ${dia(elegir, 'es')}.`] : ['Hemos revisado tu perfil y antes de enseñarlo a las empresas hay que corregir esto:', motivo],
+    btn: ok ? 'Elegir empresas' : 'Corregir el perfil', nota: 'Si tu sesión ha caducado, te pediremos el correo UAB para enviarte un acceso nuevo.',
+  };
+  return correoEE({ l, hola, url, pie: 'perfil', ...t });
+}
+
+// empresas confirmadas
+function avisoEmpresasEntrevistas({ nombre, empresas, elegir, url, lang: lg }) {
+  const l = lang(lg); const hola = S[l].hello(firstName(nombre));
+  return correoEE({ l, hola, url, lista: empresas, pie: 'perfil', ...(l === 'ca' ? {
+    subject: 'Ja pots triar empreses', title: 'Tria les teves empreses',
+    parrafos: [`Aquestes empreses faran entrevistes. Tria abans que acabi el ${dia(elegir, 'ca')} amb quines vols parlar.`], btn: 'Triar empreses',
+  } : {
+    subject: 'Ya puedes elegir empresas', title: 'Elige tus empresas',
+    parrafos: [`Estas empresas harán entrevistas. Elige antes de que acabe el ${dia(elegir, 'es')} con cuáles quieres hablar.`], btn: 'Elegir empresas',
+  }) });
+}
+
+function accesoEmpresa({ empresa, edicion, fecha, entrevistas = true, url, lang: lg }) {
+  const l = lang(lg);
+  return correoEE({ l, url, pie: 'empresa', ...(l === 'ca' ? {
+    subject: `Panell d'empresa de ${edicion}`, title: 'Accés per a empreses',
+    parrafos: [`${empresa} ja té accés al seu panell per al ${dia(fecha, 'ca')}. Hi trobarà el que inclou el seu paquet i les dades que necessitem per preparar la jornada.`, ...(entrevistas ? ['També hi pot consultar els perfils dels estudiants i triar a qui vol entrevistar.'] : [])],
+    btn: 'Obrir el panell', nota: "L'accés és personal. Si en demana un de nou, aquest deixarà de funcionar.",
+  } : {
+    subject: `Panel de empresa de ${edicion}`, title: 'Acceso para empresas',
+    parrafos: [`${empresa} ya tiene acceso a su panel para el ${dia(fecha, 'es')}. En él encontrará lo que incluye su paquete y los datos que necesitamos para preparar la jornada.`, ...(entrevistas ? ['También puede consultar los perfiles de los estudiantes y elegir a quién quiere entrevistar.'] : [])],
+    btn: 'Abrir el panel', nota: 'El acceso es personal. Si solicita uno nuevo, este dejará de funcionar.',
+  }) });
+}
+
+// QR de entrada: imagen servida por la API y enlace por si el cliente de correo no carga imagenes
+const Q = {
+  es: { titulo: 'Tu código', texto: 'Enseña este código cuando te lo pidan.', abrir: 'Abrir el código', alt: 'Código QR de entrada', turnos: 'Tus entrevistas', mesa: 'mesa', cert: 'Descargar mi certificado de asistencia' },
+  ca: { titulo: 'El teu codi', texto: "Ensenya aquest codi quan te'l demanin.", abrir: 'Obrir el codi', alt: "Codi QR d'entrada", turnos: 'Les teves entrevistes', mesa: 'taula', cert: "Descarregar el meu certificat d'assistència" },
+};
+const bloqueQr = (l, c) => (c ? `${h2(Q[l].titulo)}<p style="margin:0 0 10px">${Q[l].texto}</p><img src="${BASE}/api/qr.png?c=${c}" width="200" height="200" alt="${Q[l].alt}" style="display:block;border:1px solid ${C.line}"><p style="margin:10px 0 0">${outline(`${BASE}/entrada/#${c}`, Q[l].abrir)}</p>` : '');
+const bloqueTurnos = (l, t) => (t?.length ? `${h2(Q[l].turnos)}<ul style="margin:0;padding-left:20px">${t.map((x) => `<li style="margin:4px 0">${x.inicio}, ${escapeHtml(x.empresa)}, ${Q[l].mesa} ${x.mesa}</li>`).join('')}</ul>` : '');
+
+function informeEmpresa({ empresa, edicion, url, lang: lg }) {
+  const l = lang(lg);
+  return correoEE({ l, url, pie: 'empresa', ...(l === 'ca' ? {
+    subject: `Informe de ${empresa} a ${edicion}`, title: 'El seu informe', parrafos: [`Ja pot consultar l'informe de ${empresa} a ${edicion}, amb les dades d'assistència i de les entrevistes.`], btn: "Veure l'informe",
+  } : {
+    subject: `Informe de ${empresa} en ${edicion}`, title: 'Su informe', parrafos: [`Ya puede consultar el informe de ${empresa} en ${edicion}, con los datos de asistencia y de las entrevistas.`], btn: 'Ver el informe',
+  }) });
+}
+// correo escrito desde el panel con el diseño del congreso. cuerpo es HTML
+const correoManual = ({ titulo, cuerpo }) => layout({ lang: 'es', preheader: titulo, photo: 'ponencia.jpg', photoAlt: S.es.photoAlt, title: escapeHtml(titulo), content: cuerpo, footer: 'Puedes responder a este mensaje.', privacy: S.es.privacy });
 
 // ---------- empresas (tratamiento de usted) ----------
 const E = {
@@ -333,4 +438,4 @@ function empresaCopia({ empresa, contacto, paquete, lang: lg }) {
   return { subject: t.subject, html, text: t.text(contacto, empresa, p) };
 }
 
-module.exports = { confirmacion, recordatorio, empresaCopia };
+module.exports = { confirmacion, recordatorio, empresaCopia, enlaceEntrevistas, revisionPerfil, avisoEmpresasEntrevistas, accesoEmpresa, informeEmpresa, correoManual };

@@ -1,4 +1,10 @@
+# Buscadores y asistentes de IA: bienvenidos. Resumen en https://flyandgrow.es/llms.txt
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /entrada/
+Disallow: /certificado/
 
 Sitemap: https://flyandgrow.es/sitemap.xml

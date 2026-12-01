@@ -35,6 +35,18 @@ function rewrite(name, rows) {
   fs.writeFileSync(file(name), rows.map((r) => JSON.stringify(r) + '\n').join(''), { mode: 0o600 });
 }
 
+// derecho de supresion: quita a una persona de las inscripciones y de los correos ya enviados
+function borrarInscrito(email) {
+  const k = String(email).trim().toLowerCase();
+  let n = 0;
+  for (const f of ['inscripciones', 'enviados']) {
+    const filas = readAll(f);
+    const quedan = filas.filter((r) => r.email.trim().toLowerCase() !== k);
+    if (quedan.length !== filas.length) { n += filas.length - quedan.length; rewrite(f, quedan); }
+  }
+  return n;
+}
+
 // codigo personal de invitacion: corto, estable para el mismo email y no revela el email
 const crypto = require('crypto');
 const codigo = (email) => crypto.createHash('sha256').update(`fyg2027:${String(email).trim().toLowerCase()}`).digest('hex').slice(0, 7);
@@ -51,4 +63,4 @@ function referidos() {
     .sort((a, b) => b.invitados - a.invitados);
 }
 
-module.exports = { DATA_DIR, append, readAll, rewrite, inscritos, codigo, referidos };
+module.exports = { DATA_DIR, append, readAll, rewrite, borrarInscrito, inscritos, codigo, referidos };

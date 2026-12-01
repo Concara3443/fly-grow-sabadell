@@ -1,4 +1,5 @@
 CLAUDE.md
 PRODUCT.md
 .impeccable/
-api/check.js
+api/check*
+node_modules/
