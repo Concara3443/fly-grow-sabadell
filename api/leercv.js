@@ -5,15 +5,15 @@
 const { spawn } = require('child_process');
 
 let enMarcha = 0;
-function textoPdf(pdf) {
+function textoPdf(pdf, modo = []) {
   if (enMarcha >= 2) return Promise.reject(Object.assign(new Error('Ocupado'), { status: 429 }));
   enMarcha++;
   return new Promise((ok, ko) => {
-    const p = spawn('/usr/bin/prlimit', ['--as=400000000', '--cpu=5', '--nofile=64', '/usr/bin/pdftotext', '-q', '-enc', 'UTF-8', '-l', '6', '-', '-'], { env: { PATH: '/usr/bin' }, stdio: ['pipe', 'pipe', 'ignore'] });
+    const p = spawn('/usr/bin/prlimit', ['--as=400000000', '--cpu=5', '--nofile=64', '/usr/bin/pdftotext', '-q', '-enc', 'UTF-8', '-l', '6', ...modo, '-', '-'], { env: { PATH: '/usr/bin' }, stdio: ['pipe', 'pipe', 'ignore'] });
     const reloj = setTimeout(() => p.kill('SIGKILL'), 8000);
     let s = '';
     p.stdout.setEncoding('utf8');
-    p.stdout.on('data', (x) => { s += x; if (s.length > 200_000) p.kill('SIGKILL'); });
+    p.stdout.on('data', (x) => { s += x; if (s.length > 3_000_000) p.kill('SIGKILL'); });
     p.stdin.on('error', () => {});
     p.on('error', ko);
     p.on('close', (c) => { clearTimeout(reloj); c === 0 ? ok(s) : ko(Object.assign(new Error('No se ha podido leer el PDF'), { status: 422 })); });
@@ -81,7 +81,7 @@ function interpretar(txt) {
   const experiencia = entradas(s('experiencia'), 8).map((e) => {
     // LinkedIn pone primero la empresa y luego el puesto; los CV, casi siempre al reves
     const [a = '', b = ''] = e.cab;
-    return { puesto: corta(linkedin && b ? b : a, 120), empresa: corta(linkedin && b ? a : b, 120), desde: corta(e.desde, 30), hasta: corta(e.hasta, 30), descripcion: corta(e.cuerpo.join(' '), 600) };
+    return { puesto: corta(linkedin && b ? b : a, 120), empresa: corta(linkedin && b ? a : b, 120), desde: corta(e.desde, 30), hasta: corta(e.hasta, 30), descripcion: corta(e.cuerpo.join(' '), 1500) };
   });
   // LinkedIn: "Centro" y despues "Titulo · (2021 - 2025)"
   const formacion = entradas(s('formacion'), 6).map((e) => {
@@ -100,7 +100,95 @@ function interpretar(txt) {
     if (idiomas.length >= 8) break;
   }
   const listaDe = (k, n) => s(k).flatMap((x) => (x.length > 60 ? x.split(/[,;|•]/) : [x])).map(limpia).filter((x) => x.length > 2 && x.length <= 100 && !SUELTA.test(x)).slice(0, n);
-  return { experiencia: experiencia.filter((e) => e.puesto), formacion: formacion.filter((e) => e.titulo), idiomas, certificados: listaDe('certificados', 10), competencias: listaDe('competencias', 15), presentacion: corta(s('presentacion').join(' '), 1200) };
+  const u = /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/([\w%-]+)/i.exec(txt);
+  return { linkedin: u ? `https://www.linkedin.com/in/${u[1]}` : '', experiencia: experiencia.filter((e) => e.puesto), formacion: formacion.filter((e) => e.titulo), idiomas, certificados: listaDe('certificados', 10), competencias: listaDe('competencias', 15), presentacion: corta(s('presentacion').join(' '), 1200) };
 }
 
-module.exports = { leerCv: async (pdf) => interpretar(await textoPdf(pdf)), interpretar };
+// ---------- PDF de LinkedIn (Guardar en PDF): se lee por posicion y tamano de cada linea, que son fijos ----------
+// columna lateral a la izquierda; a la derecha nombre (36), seccion (22), empresa o centro (16,9), puesto (16,2) y el resto (14,8)
+const entidades = (t) => { for (let i = 0; i < 2; i++) t = t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&'); return t; };
+function lineasXml(xml) {
+  const r = [];
+  xml.split('<page ').slice(1).forEach((pg, pag) => {
+    for (const m of pg.matchAll(/<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">([\s\S]*?)<\/line>/g)) {
+      const t = [...m[4].matchAll(/<word[^>]*>([\s\S]*?)<\/word>/g)].map((w) => entidades(w[1])).join(' ').trim();
+      if (t) r.push({ pag, x: Number(m[1]), y: Number(m[2]), h: Number(m[3]) - Number(m[2]), t });
+    }
+  });
+  return r;
+}
+const NIVEL_LI = { 'native or bilingual': 'Nativo', 'full professional': 'Profesional completo', 'professional working': 'Profesional', 'limited working': 'Básico profesional', elementary: 'Elemental' };
+const RANGO_LI = /^(.+?)\s+[-–]\s+(.+?)(?:\s+\([^)]*\))?$/;
+const hastaLi = (t) => (/^(present|actualidad|actualitat)/i.test(t) ? 'Actualidad' : t.trim());
+// une lineas partidas: viñeta o salto grande empiezan parrafo
+const parrafos = (ls) => ls.reduce((a, l) => (!a || /^[•\-–]\s/.test(l.t) ? `${a}${a ? '\n' : ''}${l.t}` : `${a}${/[a-záéíóúñç]-$/i.test(a) ? '' : ' '}${l.t}`), '');
+
+function interpretarLinkedin(xml) {
+  const ls = lineasXml(xml);
+  if (!ls.some((l) => l.x < 200 && /linkedin\.com\/in/i.test(l.t)) && !ls.some((l) => /\(LinkedIn\)/.test(l.t))) return null;
+  const nombre = ls.find((l) => l.pag === 0 && l.x > 200 && l.h > 30);
+  if (!nombre) return null;
+  const r = { nombre: corta(nombre.t, 120), linkedin: '', experiencia: [], formacion: [], idiomas: [], certificados: [], competencias: [], presentacion: '' };
+  // columna lateral: titulos a 18; una entrada partida en dos lineas va mas junta que dos entradas
+  let sec = 'nada';
+  let ant = null;
+  const lado = { competencias: [], idiomas: [], certificados: [] };
+  let url = '';
+  for (const l of ls.filter((k) => k.x < 200).sort((a, b) => a.pag - b.pag || a.y - b.y)) {
+    if (l.h > 17) { sec = (TITULOS.find(([, re]) => re.test(plano(l.t))) || ['nada'])[0]; ant = null; continue; }
+    if (sec === 'nada') { url += l.t.replace(/\(LinkedIn\).*/i, '').replace(/\s/g, ''); }
+    if (lado[sec]) {
+      if (ant && l.pag === ant.pag && l.y - ant.y < 15) lado[sec][lado[sec].length - 1] += ` ${l.t}`;
+      else lado[sec].push(l.t);
+    }
+    ant = l;
+  }
+  const u = /(?:www\.)?linkedin\.com\/in\/([\w%-]+)/i.exec(url);
+  if (u) r.linkedin = `https://www.linkedin.com/in/${u[1]}`;
+  r.competencias = lado.competencias.map((t) => corta(t, 100)).slice(0, 15);
+  r.certificados = lado.certificados.map((t) => corta(t, 100)).slice(0, 10);
+  r.idiomas = lado.idiomas.map((t) => { const m = /^(.+?)\s*\((.+)\)$/.exec(t); return { idioma: corta(m ? m[1] : t, 40), nivel: m ? corta(NIVEL_LI[m[2].toLowerCase()] || m[2], 40) : '' }; }).slice(0, 8);
+  // columna principal
+  sec = 'nada';
+  let empresa = '';
+  let exp = null;
+  let edu = null;
+  let trasFecha = null;
+  const pres = [];
+  for (const l of ls.filter((k) => k.x > 200 && k !== nombre && !/^(Page|P[aá]gina|Pàgina) \d+ (of|de) \d+$/i.test(k.t)).sort((a, b) => a.pag - b.pag || a.y - b.y)) {
+    if (l.h > 20 && l.h < 30) { sec = (TITULOS.find(([, re]) => re.test(plano(l.t))) || ['nada'])[0]; exp = edu = null; continue; }
+    if (sec === 'presentacion') pres.push(l);
+    else if (sec === 'experiencia') {
+      if (l.h > 16.5) { empresa = l.t; exp = null; continue; }
+      if (l.h > 15.5) {
+        if (exp && !exp.desde) exp.puesto += ` ${l.t}`;
+        else { exp = { puesto: l.t, empresa, desde: '', hasta: '', cuerpo: [] }; r.experiencia.push(exp); }
+        continue;
+      }
+      if (!exp) continue; // "8 meses": total en la empresa
+      const m = !exp.desde && RANGO_LI.exec(l.t);
+      if (m) { exp.desde = m[1]; exp.hasta = hastaLi(m[2]); trasFecha = l; continue; }
+      // la linea pegada a la fecha es el lugar
+      if (trasFecha) { const lugar = l.pag === trasFecha.pag && l.y - trasFecha.y < 16.5; trasFecha = null; if (lugar) continue; }
+      exp.cuerpo.push(l);
+    } else if (sec === 'formacion') {
+      if (l.h > 16.5) { edu = { titulo: '', centro: l.t, desde: '', hasta: '' }; r.formacion.push(edu); continue; }
+      if (edu) edu.titulo += `${edu.titulo ? ' ' : ''}${l.t}`;
+    }
+  }
+  r.experiencia = r.experiencia.slice(0, 8).map((e) => ({ puesto: corta(e.puesto, 120), empresa: corta(e.empresa, 120), desde: corta(e.desde, 30), hasta: corta(e.hasta, 30), descripcion: corta(parrafos(e.cuerpo), 1500) }));
+  r.formacion = r.formacion.slice(0, 6).map((e) => {
+    const m = /^(.*?)\s*·?\s*\(([^()]+?)\s+[-–]\s+([^()]+)\)\s*$/.exec(e.titulo);
+    return { titulo: corta((m ? m[1] : e.titulo).replace(/\s*·\s*$/, '') || e.centro, 160), centro: corta(e.centro, 120), desde: m ? corta(m[2], 30) : '', hasta: m ? corta(hastaLi(m[3]), 30) : '' };
+  });
+  r.presentacion = corta(parrafos(pres).replace(/([.!?])(?=[A-ZÁÉÍÓÚÑ])/g, '$1 '), 1200);
+  return r;
+}
+
+// el XML con posiciones sirve para reconocer LinkedIn; si no lo es, se lee como texto corrido
+async function leerCv(pdf) {
+  const li = interpretarLinkedin(await textoPdf(pdf, ['-bbox-layout']));
+  return li || interpretar(await textoPdf(pdf));
+}
+
+module.exports = { leerCv, interpretar, interpretarLinkedin };

@@ -9,9 +9,8 @@
 <link rel="alternate" hreflang="es" href="https://flyandgrow.es/privacidad/">
 <link rel="alternate" hreflang="ca" href="https://flyandgrow.es/ca/privacidad/">
 <link rel="icon" href="/assets/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>
 :root{--bg:#070C14;--panel:#0E1826;--blue:#223D58;--blue-bright:#86BEF5;--paper:#EDEFF0;--text:#E7E9ED;--muted:#9AADC2;--line:rgba(111,163,216,0.18)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -50,14 +49,14 @@ footer div{max-width:760px;margin:0 auto}
   <p class="updated">Última actualización: diciembre de 2026</p>
 
   <h2>Responsable del tratamiento</h2>
-  <p>Organización de Fly &amp; Grow Sabadell, congreso organizado por estudiantes del Grau en Gestió Aeronàutica de la Universitat Autònoma de Barcelona (Escola d'Enginyeria, Campus Sabadell, Carrer dels Emprius 2, 08202 Sabadell). Contacto: <a href="mailto:flyandgrow.sabadell@gmail.com">flyandgrow.sabadell@gmail.com</a>.</p>
+  <p>Organización de Fly &amp; Grow Sabadell, congreso organizado por estudiantes del Grau en Gestió Aeronàutica de la Universitat Autònoma de Barcelona (Escola d'Enginyeria, Campus Sabadell, Carrer dels Emprius 2, 08202 Sabadell). Contacto: <a href="mailto:contacto@flyandgrow.es">contacto@flyandgrow.es</a>.</p>
 
   <h2>Qué datos tratamos</h2>
   <ul>
     <li><b>Inscripción de estudiantes:</b> nombre completo, correo electrónico, universidad o grado e interés en las Entrevistas Express.</li>
     <li><b>Entrevistas Express:</b> correo UAB, nombre, estudios, curso, qué buscas, experiencia, formación, competencias, presentación y LinkedIn si los añades, CV, las empresas que eliges, idiomas, áreas de interés y el registro de quién abre tu CV.</li>
     <li><b>Solicitudes de empresas:</b> nombre de la empresa, persona de contacto, correo electrónico, paquete de interés y, si se incluye, el mensaje.</li>
-    <li><b>Empresas participantes:</b> nombre de los asistentes, teléfono de contacto y datos de facturación.</li>
+    <li><b>Empresas participantes:</b> nombre de los asistentes y teléfono de contacto.</li>
   </ul>
   <p>No solicitamos datos especialmente protegidos ni tomamos decisiones automatizadas a partir de ellos.</p>
 
@@ -73,29 +72,36 @@ footer div{max-width:760px;margin:0 auto}
   <p>No utilizamos tus datos con fines publicitarios ni los cedemos a terceros para que los usen con esos fines.</p>
 
   <h2>Base legal</h2>
-  <p>El tratamiento se basa en tu consentimiento, que otorgas al enviar el formulario, y en la gestión de la solicitud que nos haces. Puedes retirar el consentimiento en cualquier momento escribiendo al correo de contacto.</p>
+  <p>El tratamiento se basa en tu consentimiento, que otorgas al enviar el formulario, y en la gestión de la solicitud que nos haces. La encuesta es anónima. El registro de accesos y los límites de uso se basan en el interés legítimo de proteger el servicio. Puedes retirar el consentimiento en cualquier momento escribiendo al correo de contacto.</p>
 
   <h2>Cuánto tiempo los conservamos</h2>
-  <p>Conservamos los datos hasta seis meses después de la celebración del congreso, el tiempo necesario para enviar la encuesta, emitir certificados y cerrar la edición. Después se eliminan, salvo que nos autorices expresamente a informarte de próximas ediciones. Los perfiles y CV de Entrevistas Express se eliminan antes, el 5 de junio de 2027, y los perfiles sin terminar al caducar su enlace. Lo borrado puede seguir hasta 7 días en las copias de seguridad.</p>
+  <p>Conservamos los datos hasta seis meses después de la celebración del congreso, el tiempo necesario para enviar la encuesta, emitir certificados y cerrar la edición. Después se eliminan, salvo que nos autorices expresamente a informarte de próximas ediciones. Los perfiles y CV de Entrevistas Express se eliminan antes, el 5 de junio de 2027, y los perfiles sin terminar, a los 30 días. Lo borrado puede seguir en las dos últimas copias de seguridad, en el servidor y en un equipo de la organización con acceso restringido, que se renuevan a diario. En ellas los CV van cifrados.</p>
 
   <h2>Quién tiene acceso</h2>
-  <p>El equipo organizador y, en las Entrevistas Express, las empresas que elijas. Para enviar los correos utilizamos <b>Resend</b>, proveedor de envío de correo electrónico que actúa como encargado del tratamiento y que ofrece garantías adecuadas para las transferencias internacionales de datos. Los datos se almacenan en un servidor ubicado en la Unión Europea.</p>
+  <p>El equipo organizador y, en las Entrevistas Express, las empresas que elijas. Para enviar los correos utilizamos <b>Resend</b>, proveedor de envío de correo electrónico que actúa como encargado del tratamiento y que ofrece garantías adecuadas para las transferencias internacionales de datos. Los correos para entrar en los paneles y los avisos de cambios salen por <b>Brevo</b>, también encargado del tratamiento, con sede en Francia, en texto simple y sin seguimiento de aperturas ni clics. Cada uno hace de reserva del otro si falla. Los datos se almacenan en un servidor ubicado en la Unión Europea. La web pasa por <b>Cloudflare</b>, que la protege y trata de forma técnica las direcciones IP. La organización recibe avisos en el móvil, desde un servidor propio, con el nombre de quien se inscribe o de la empresa que escribe; se borran el 5 de junio de 2027.</p>
   <h2 id="entrevistas">Entrevistas Express</h2>
   <p>El perfil es voluntario y se basa en tu consentimiento. El equipo organizador revisa cada perfil y su CV antes de mostrarlo. Cada empresa lo ve solo si la eliges, o si aceptas apuntarte a las que se añadan más tarde. Puedes quitar una empresa, descargar tu CV o borrarlo todo en cualquier momento desde tu panel, sin que afecte a tu inscripción en el congreso. El perfil se puede cambiar hasta el 25 de abril.</p>
   <p>Las empresas aceptan usar los datos solo para la selección y eliminar los CV descargados como máximo el 5 de junio de 2027. Desde que descargan un CV son responsables de su propio tratamiento. Si usas la opción de rellenar con un PDF, lo leemos en nuestro servidor y no se envía a terceros. Los CV se guardan cifrados y en tu panel puedes ver quién los ha abierto, incluida la organización.</p>
 
+  <h2 id="fotos">Fotos y vídeos</h2>
+  <p>Durante el congreso se hacen fotos y vídeos de la jornada para la web y las redes del congreso y de la UAB. Si no quieres salir, díselo al equipo ese día. Si ya apareces en una y quieres que la quitemos, escribe a <a href="mailto:contacto@flyandgrow.es">contacto@flyandgrow.es</a>. Para un primer plano se pide permiso antes.</p>
+
+  <h2 id="sorteo">Sorteo por invitar</h2>
+  <p>Contamos cuántas personas se inscriben con tu enlace personal para saber quién participa en el <a href="/bases-sorteo/">sorteo</a>. Quien invita no ve quién se ha inscrito.</p>
+
   <h2>Tus derechos</h2>
-  <p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a <a href="mailto:flyandgrow.sabadell@gmail.com">flyandgrow.sabadell@gmail.com</a>. Si consideras que no hemos atendido correctamente tu solicitud, puedes presentar una reclamación ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
+  <p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a <a href="mailto:contacto@flyandgrow.es">contacto@flyandgrow.es</a>. Si consideras que no hemos atendido correctamente tu solicitud, puedes presentar una reclamación ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
 
   <h2 id="cookies">Cookies</h2>
-  <p>Esta web no utiliza cookies de seguimiento ni de publicidad. Las tipografías se cargan desde Google Fonts, lo que implica que tu navegador se conecte a servidores de Google.</p>
+  <p>Esta web no utiliza cookies de seguimiento ni de publicidad. Las tipografías se sirven desde aquí.</p>
   <p>En los paneles de las Entrevistas Express usamos solo cookies propias y técnicas, necesarias para el servicio que pides. No necesitan consentimiento, pero te informamos de ellas:</p>
   <ul>
     <li><b>fyg_e</b> y <b>fyg_m</b>: mantienen la sesión de estudiantes y de empresas. Se borran al cerrar el navegador o al salir. Si pides recordar el dispositivo, duran 60 días.</li>
+    <li><b>fyg_o</b>: sesión de la organización. Dura 12 horas.</li>
     <li><b>fyg_li</b>: protege la conexión con LinkedIn. Dura 10 minutos y solo se crea si la usas.</li>
   </ul>
   <p>También guardamos en tu navegador el idioma que eliges y si has preferido no recordar el dispositivo. Si conectas LinkedIn, recibimos de LinkedIn tu nombre y un identificador de cuenta; puedes desconectarlo en tu panel.</p>
 </main>
-<footer><div>© 2026 Fly &amp; Grow Sabadell. Grau en Gestió Aeronàutica, UAB Campus Sabadell.</div></footer>
+<footer><div><a href="/aviso-legal/">Aviso legal</a> &nbsp; <a href="/bases-sorteo/">Bases del sorteo</a> &nbsp; <a href="/condiciones-empresas/">Condiciones para empresas</a> &nbsp; <a href="/accesibilidad/">Accesibilidad</a><br>© 2026 Fly &amp; Grow Sabadell. Grau en Gestió Aeronàutica, UAB Campus Sabadell.</div></footer>
 </body>
 </html>

@@ -5,6 +5,7 @@
 const GCAL = require('./gcal.json');
 
 const BASE = process.env.PUBLIC_URL || 'https://flyandgrow.es';
+const URLS = require('./urls');
 const MAPS = 'https://maps.app.goo.gl/AoXZpFzdLGN8G7he6';
 const INSTAGRAM = 'https://www.instagram.com/flyandgrow.sabadell/';
 const LINKEDIN = 'https://www.linkedin.com/company/fly-and-grow';
@@ -47,7 +48,6 @@ const greenBox = (title, text, href, label) => `
 function layout({ lang: l, preheader, photo, photoAlt, title, content, footer, privacy }) {
   return `<!doctype html>
 <html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
 <title>${escapeHtml(title)}</title></head>
 <body style="margin:0;padding:0;background:#E9EDF1">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preheader)}</div>
@@ -89,7 +89,7 @@ const S = {
     speedBtn: 'Crear mi perfil',
     progBtn: 'Ver el programa completo',
     invTitle: 'Invita a tus compañeros',
-    invText: 'Comparte tu enlace personal. Si se inscriben tres personas con él, participarás en el sorteo de premios de Fly &amp; Grow Sabadell.',
+    invText: 'Comparte tu enlace personal. Si se inscriben tres personas con él, participarás en el sorteo de premios de Fly &amp; Grow Sabadell. <a href="https://flyandgrow.es/bases-sorteo/">Bases del sorteo</a>.',
     invBtn: 'Compartir por WhatsApp',
     invWa: (url) => `Me he inscrito en Fly & Grow Sabadell, el congreso aeronáutico universitario de la UAB: miércoles 5 de mayo, 15:00, Campus Sabadell. La entrada es gratuita: ${url}`,
     mapBtn: 'Cómo llegar',
@@ -118,13 +118,6 @@ const S = {
       btn: 'Crear mi perfil',
       note: 'Si ya lo has creado, no tienes que hacer nada más.',
       bye: 'Mucha suerte.',
-    },
-    semana: {
-      subject: 'Queda una semana: Fly & Grow Sabadell, 5 de mayo',
-      preheader: 'El miércoles 5 de mayo a las 15:00 te esperamos en el Campus Sabadell.',
-      title: 'Queda una semana',
-      lead: 'El miércoles 5 de mayo a las 15:00 comienza Fly &amp; Grow Sabadell en el Campus Sabadell. Te recomendamos revisar el programa para organizar tu tarde.',
-      bye: 'Te esperamos el próximo miércoles.',
     },
     dia: {
       subject: 'Este miércoles: Fly & Grow Sabadell, 15:00, Campus Sabadell',
@@ -158,7 +151,7 @@ const S = {
     speedBtn: 'Crear el meu perfil',
     progBtn: 'Veure el programa complet',
     invTitle: 'Convida els teus companys',
-    invText: "Comparteix el teu enllaç personal. Si s'hi inscriuen tres persones, participaràs en el sorteig de premis de Fly &amp; Grow Sabadell.",
+    invText: "Comparteix el teu enllaç personal. Si s'hi inscriuen tres persones, participaràs en el sorteig de premis de Fly &amp; Grow Sabadell. <a href='https://flyandgrow.es/ca/bases-sorteig/'>Bases del sorteig</a>.",
     invBtn: 'Compartir per WhatsApp',
     invWa: (url) => `M'he inscrit a Fly & Grow Sabadell, el congrés aeronàutic universitari de la UAB: dimecres 5 de maig, 15:00, Campus Sabadell. L'entrada és gratuïta: ${url}`,
     mapBtn: 'Com arribar-hi',
@@ -187,13 +180,6 @@ const S = {
       btn: 'Crear el meu perfil',
       note: "Si ja l'has creat, no cal que facis res més.",
       bye: 'Molta sort.',
-    },
-    semana: {
-      subject: 'Queda una setmana: Fly & Grow Sabadell, 5 de maig',
-      preheader: "Dimecres 5 de maig a les 15:00 t'esperem al Campus Sabadell.",
-      title: 'Queda una setmana',
-      lead: 'Dimecres 5 de maig a les 15:00 comença Fly &amp; Grow Sabadell al Campus Sabadell. Et recomanem revisar el programa per organitzar la teva tarda.',
-      bye: "T'esperem dimecres vinent.",
     },
     dia: {
       subject: 'Aquest dimecres: Fly & Grow Sabadell, 15:00, Campus Sabadell',
@@ -233,7 +219,7 @@ function confirmacion({ nombre, speedcheck, lang: lg, codigo, perfil, entrada })
       <p style="margin:0 0 6px">${s.hello(n)}</p>
       <p style="margin:0 0 20px">${t.lead}</p>
       ${board(s.board)}
-      ${speedcheck ? greenBox(s.speedTitle, s.speedText, perfil || `${BASE}/entrevistas/${l === 'ca' ? '?l=ca' : ''}`, s.speedBtn) : ''}
+      ${speedcheck ? greenBox(s.speedTitle, s.speedText, perfil || `${URLS.estudiantes}${l === 'ca' ? '?l=ca' : ''}`, s.speedBtn) : ''}
       ${bloqueQr(l, entrada)}
       ${h2(t.calTitle)}
       <p style="margin:0 0 10px">${button(GCAL[l], t.gcal)}</p>
@@ -246,17 +232,17 @@ function confirmacion({ nombre, speedcheck, lang: lg, codigo, perfil, entrada })
   const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo.jpg', photoAlt: s.photoAlt, title: t.title, content, footer: s.footer, privacy: s.privacy });
   const text = [
     s.hello(firstName(nombre)), t.intro, `${t.date}\n${s.where}`,
-    speedcheck ? `${s.speedTitle}: ${s.speedText}\n${perfil || `${BASE}/entrevistas/${l === 'ca' ? '?l=ca' : ''}`}` : '',
+    speedcheck ? `${s.speedTitle}: ${s.speedText}\n${perfil || `${URLS.estudiantes}${l === 'ca' ? '?l=ca' : ''}`}` : '',
     entrada ? `${Q[l].titulo}: ${BASE}/entrada/#${entrada}` : '',
     `${t.calText}: ${GCAL[l]}\n${t.calText2}`,
     `${s.progBtn}: ${home(l)}#programa`,
-    refUrl ? `${s.invTitle}: ${s.invText.replace(/&amp;/g, '&')}\n${refUrl}` : '',
+    refUrl ? `${s.invTitle}: ${s.invText.replace(/<a href=["']([^"']+)["']>([^<]+)<\/a>/, '$2: $1').replace(/&amp;/g, '&')}\n${refUrl}` : '',
     `${t.bye}\n${s.signText}`,
   ].filter(Boolean).join('\n\n');
   return { subject: t.subject, html, text };
 }
 
-// recordatorios y encuesta: tipo = 'semana' | 'dia' | 'encuesta'
+// recordatorios y encuesta: tipo = 'cierre' | 'dia' | 'encuesta'
 function recordatorio({ nombre, speedcheck, lang: lg, tipo, entrada, turnos, certificado }) {
   const l = lang(lg); const s = S[l]; const t = s[tipo];
   if (!t) throw new Error(`tipo de recordatorio desconocido: ${tipo}`);
@@ -264,24 +250,20 @@ function recordatorio({ nombre, speedcheck, lang: lg, tipo, entrada, turnos, cer
   let content = `<p style="margin:0 0 6px">${s.hello(n)}</p><p style="margin:0 0 20px">${t.lead}</p>`;
   const text = [s.hello(firstName(nombre)), t.lead.replace(/&amp;/g, '&')];
   if (tipo === 'cierre') {
-    content += `<p style="margin:0 0 10px">${button(`${BASE}/entrevistas/${l === 'ca' ? '?l=ca' : ''}`, t.btn, C.green, '#ffffff')}</p><p style="margin:0;font-size:14px;color:${C.soft}">${t.note}</p>`;
-    text.push(`${BASE}/entrevistas/${l === 'ca' ? '?l=ca' : ''}\n${t.note}`);
-  } else if (tipo === 'semana') {
-    content += board(s.board);
-    content += `<p style="margin:20px 0 0">${button(`${home(l)}#programa`, s.progBtn)}&nbsp; ${outline(MAPS, s.mapBtn)}</p>`;
-    text.push(`${s.progBtn}: ${home(l)}#programa\n${s.where}`);
+    content += `<p style="margin:0 0 10px">${button(`${URLS.estudiantes}${l === 'ca' ? '?l=ca' : ''}`, t.btn, C.green, '#ffffff')}</p><p style="margin:0;font-size:14px;color:${C.soft}">${t.note}</p>`;
+    text.push(`${URLS.estudiantes}${l === 'ca' ? '?l=ca' : ''}\n${t.note}`);
   } else if (tipo === 'dia') {
     content += board(s.board) + h2(t.tipsTitle)
       + `<ul style="margin:0;padding-left:20px">${t.tips.map((x) => `<li style="margin:4px 0">${x}</li>`).join('')}</ul>`
       + `<p style="margin:18px 0 0">${button(MAPS, s.mapBtn)}&nbsp; ${outline(`${home(l)}#programa`, s.progBtn)}</p>`;
     text.push(t.tips.map((x) => `- ${x}`).join('\n'), `${s.where}\n${s.progBtn}: ${home(l)}#programa`);
   } else {
-    content += `<p style="margin:0 0 16px">${t.ask}</p><p style="margin:0">${button(`${BASE}/encuesta`, t.btn, C.green, '#ffffff')}</p>`;
-    text.push(`${t.ask}\n${BASE}/encuesta`);
+    content += `<p style="margin:0 0 16px">${t.ask}</p><p style="margin:0">${button(`${URLS.encuesta}`, t.btn, C.green, '#ffffff')}</p>`;
+    text.push(`${t.ask}\n${URLS.encuesta}`);
   }
   if (tipo === 'dia') {
     content += bloqueTurnos(l, turnos) + bloqueQr(l, entrada);
-    if (turnos?.length) text.push(`${Q[l].turnos}:\n${turnos.map((x) => `- ${x.inicio}, ${x.empresa}, ${Q[l].mesa} ${x.mesa}`).join('\n')}`);
+    if (turnos?.length) text.push(`${Q[l].turnos}:\n${turnos.map((x) => `- ${x.inicio}, ${x.empresa}, ${x.aula ? `${escapeHtml(x.aula)}, ` : ''}${Q[l].mesa} ${x.mesa}`).join('\n')}`);
     if (entrada) text.push(`${Q[l].titulo}: ${BASE}/entrada/#${entrada}`);
   }
   if (tipo === 'encuesta' && certificado) {
@@ -290,8 +272,7 @@ function recordatorio({ nombre, speedcheck, lang: lg, tipo, entrada, turnos, cer
   }
   content += `<p style="margin:26px 0 0">${t.bye}<br>${s.sign}</p>`;
   text.push(`${t.bye}\n${s.signText}`);
-  const photo = tipo === 'encuesta' ? 'equipo.jpg' : 'ponencia.jpg';
-  const html = layout({ lang: l, preheader: t.preheader, photo, photoAlt: s.photoAlt, title: t.title, content, footer: s.footer, privacy: s.privacy });
+  const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo.jpg', photoAlt: s.photoAlt, title: t.title, content, footer: s.footer, privacy: s.privacy });
   return { subject: t.subject, html, text: text.join('\n\n') };
 }
 
@@ -311,7 +292,7 @@ function correoEE({ l, subject, title, hola, parrafos, lista = [], url, btn, not
       <p style="margin:6px 0 10px">${button(url, btn, C.green, '#ffffff')}</p>
       ${nota ? `<p style="margin:0;font-size:14px;color:${C.soft}">${escapeHtml(nota)}</p>` : ''}
       <p style="margin:26px 0 0">${s.sign}</p>`;
-  const html = layout({ lang: l, preheader: parrafos[0], photo: 'ponencia.jpg', photoAlt: s.photoAlt, title, content, footer: PIE[l][pie], privacy: s.privacy });
+  const html = layout({ lang: l, preheader: parrafos[0], photo: 'equipo.jpg', photoAlt: s.photoAlt, title, content, footer: PIE[l][pie], privacy: s.privacy });
   return { subject, html, text: [hola, ...parrafos, lista.map((x) => `- ${x}`).join('\n'), url, nota, s.signText].filter(Boolean).join('\n\n') };
 }
 
@@ -328,20 +309,16 @@ function enlaceEntrevistas({ url, edicion, lang: lg }) {
   }) });
 }
 
-// resultado de la revision de la organizacion: aprobado | cambios
-function revisionPerfil({ nombre, estado, motivo, elegir, url, lang: lg }) {
-  const l = lang(lg); const hola = S[l].hello(firstName(nombre));
-  const ok = estado === 'aprobado';
-  const t = l === 'ca' ? {
-    subject: ok ? 'El teu perfil està aprovat' : 'Cal corregir el teu perfil', title: ok ? 'Perfil aprovat' : 'Falta un canvi',
-    parrafos: ok ? [`Hem revisat el teu perfil i tot és correcte. Pots triar empreses fins al ${dia(elegir, 'ca')}.`] : ["Hem revisat el teu perfil i abans d'ensenyar-lo a les empreses cal corregir això:", motivo],
-    btn: ok ? 'Triar empreses' : 'Corregir el perfil', nota: "Si la sessió ha caducat, et demanarem el correu UAB per enviar-te un accés nou.",
+// la organizacion pide un cambio en el perfil. La aprobacion no se avisa por correo: se ve en el panel
+function revisionPerfil({ nombre, motivo, url, lang: lg }) {
+  const l = lang(lg);
+  return correoEE({ l, hola: S[l].hello(firstName(nombre)), url, pie: 'perfil', ...(l === 'ca' ? {
+    subject: 'Cal corregir el teu perfil', title: 'Falta un canvi', parrafos: ["Hem revisat el teu perfil i abans d'ensenyar-lo a les empreses cal corregir això:", motivo],
+    btn: 'Corregir el perfil', nota: 'Si la sessió ha caducat, et demanarem el correu UAB per enviar-te un accés nou.',
   } : {
-    subject: ok ? 'Tu perfil está aprobado' : 'Hay que corregir tu perfil', title: ok ? 'Perfil aprobado' : 'Falta un cambio',
-    parrafos: ok ? [`Hemos revisado tu perfil y está todo correcto. Puedes elegir empresas hasta el ${dia(elegir, 'es')}.`] : ['Hemos revisado tu perfil y antes de enseñarlo a las empresas hay que corregir esto:', motivo],
-    btn: ok ? 'Elegir empresas' : 'Corregir el perfil', nota: 'Si tu sesión ha caducado, te pediremos el correo UAB para enviarte un acceso nuevo.',
-  };
-  return correoEE({ l, hola, url, pie: 'perfil', ...t });
+    subject: 'Hay que corregir tu perfil', title: 'Falta un cambio', parrafos: ['Hemos revisado tu perfil y antes de enseñarlo a las empresas hay que corregir esto:', motivo],
+    btn: 'Corregir el perfil', nota: 'Si tu sesión ha caducado, te pediremos el correo UAB para enviarte un acceso nuevo.',
+  }) });
 }
 
 // empresas confirmadas
@@ -375,7 +352,7 @@ const Q = {
   ca: { titulo: 'El teu codi', texto: "Ensenya aquest codi quan te'l demanin.", abrir: 'Obrir el codi', alt: "Codi QR d'entrada", turnos: 'Les teves entrevistes', mesa: 'taula', cert: "Descarregar el meu certificat d'assistència" },
 };
 const bloqueQr = (l, c) => (c ? `${h2(Q[l].titulo)}<p style="margin:0 0 10px">${Q[l].texto}</p><img src="${BASE}/api/qr.png?c=${c}" width="200" height="200" alt="${Q[l].alt}" style="display:block;border:1px solid ${C.line}"><p style="margin:10px 0 0">${outline(`${BASE}/entrada/#${c}`, Q[l].abrir)}</p>` : '');
-const bloqueTurnos = (l, t) => (t?.length ? `${h2(Q[l].turnos)}<ul style="margin:0;padding-left:20px">${t.map((x) => `<li style="margin:4px 0">${x.inicio}, ${escapeHtml(x.empresa)}, ${Q[l].mesa} ${x.mesa}</li>`).join('')}</ul>` : '');
+const bloqueTurnos = (l, t) => (t?.length ? `${h2(Q[l].turnos)}<ul style="margin:0;padding-left:20px">${t.map((x) => `<li style="margin:4px 0">${x.inicio}, ${escapeHtml(x.empresa)}, ${x.aula ? `${escapeHtml(x.aula)}, ` : ''}${Q[l].mesa} ${x.mesa}</li>`).join('')}</ul>` : '');
 
 function informeEmpresa({ empresa, edicion, url, lang: lg }) {
   const l = lang(lg);
@@ -386,7 +363,7 @@ function informeEmpresa({ empresa, edicion, url, lang: lg }) {
   }) });
 }
 // correo escrito desde el panel con el diseño del congreso. cuerpo es HTML
-const correoManual = ({ titulo, cuerpo }) => layout({ lang: 'es', preheader: titulo, photo: 'ponencia.jpg', photoAlt: S.es.photoAlt, title: escapeHtml(titulo), content: cuerpo, footer: 'Puedes responder a este mensaje.', privacy: S.es.privacy });
+const correoManual = ({ titulo, cuerpo }) => layout({ lang: 'es', preheader: titulo, photo: 'equipo.jpg', photoAlt: S.es.photoAlt, title: escapeHtml(titulo), content: cuerpo, footer: 'Puedes responder a este mensaje.', privacy: S.es.privacy });
 
 // ---------- empresas (tratamiento de usted) ----------
 const E = {
@@ -403,7 +380,7 @@ const E = {
     bye: 'Un cordial saludo,<br><b>Organización de Fly &amp; Grow Sabadell</b>',
     footer: 'Recibe este correo porque ha enviado una solicitud desde flyandgrow.es/empresas.',
     privacy: 'Política de privacidad',
-    photoAlt: 'Ponencia de Aena en la 1ª edición de Fly & Grow Sabadell',
+    photoAlt: 'Equipo organizador de la 1ª edición de Fly & Grow Sabadell',
     text: (c, e, p) => `Hola, ${c}:\n\nGracias por su interés en participar en Fly & Grow Sabadell (5 de mayo de 2027, Campus Sabadell de la UAB). Hemos recibido la solicitud de ${e} y le responderemos en los próximos días con todos los detalles.\n\nPaquete: ${p}\n\nSi desea añadir cualquier información, puede responder directamente a este correo.\nPaquetes: ${BASE}/empresas/\n\nUn cordial saludo,\nOrganización de Fly & Grow Sabadell`,
   },
   ca: {
@@ -419,7 +396,7 @@ const E = {
     bye: 'Salutacions cordials,<br><b>Organització de Fly &amp; Grow Sabadell</b>',
     footer: 'Rebeu aquest correu perquè heu enviat una sol·licitud des de flyandgrow.es/ca/empresas.',
     privacy: 'Política de privacitat',
-    photoAlt: "Ponència d'Aena a la 1a edició de Fly & Grow Sabadell",
+    photoAlt: 'Equip organitzador de la 1a edició de Fly & Grow Sabadell',
     text: (c, e, p) => `Hola, ${c}:\n\nGràcies pel vostre interès a participar a Fly & Grow Sabadell (5 de maig de 2027, Campus Sabadell de la UAB). Hem rebut la sol·licitud de ${e} i us respondrem els propers dies amb tots els detalls.\n\nPaquet: ${p}\n\nSi voleu afegir-hi qualsevol informació, podeu respondre directament aquest correu.\nPaquets: ${BASE}/ca/empresas/\n\nSalutacions cordials,\nOrganització de Fly & Grow Sabadell`,
   },
 };
@@ -434,7 +411,7 @@ function empresaCopia({ empresa, contacto, paquete, lang: lg }) {
       <p style="margin:22px 0 14px">${t.next}</p>
       <p style="margin:0">${button(`${home(l)}empresas/#paquetes`, t.btn)}</p>
       <p style="margin:26px 0 0">${t.bye}</p>`;
-  const html = layout({ lang: l, preheader: t.preheader, photo: 'ponencia.jpg', photoAlt: t.photoAlt, title: t.title, content, footer: t.footer, privacy: t.privacy });
+  const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo.jpg', photoAlt: t.photoAlt, title: t.title, content, footer: t.footer, privacy: t.privacy });
   return { subject: t.subject, html, text: t.text(contacto, empresa, p) };
 }
 

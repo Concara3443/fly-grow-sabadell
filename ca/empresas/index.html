@@ -18,9 +18,8 @@
 <meta property="og:site_name" content="Fly & Grow Sabadell">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>
 :root{
   --bg-deep:#070C14;
@@ -131,6 +130,7 @@ tbody td{padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px;co
 tbody th{padding:14px 18px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px;color:var(--text);font-weight:500}
 tbody td.yes{color:var(--green-text);font-family:var(--mono);text-align:center;font-size:16px}
 tbody td.no{color:var(--line);text-align:center}
+thead .pkgiva,.pkg-card .pkgiva{display:block;font-family:var(--body);font-size:12.5px;color:var(--muted);font-weight:400}
 thead .pkgtag{display:block;margin-top:6px;font-family:var(--body);font-size:13px;color:var(--muted);font-weight:400}
 .porque-item small{display:block;margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.6}
 
@@ -164,7 +164,7 @@ thead .pkgtag{display:block;margin-top:6px;font-family:var(--body);font-size:13p
 .emp-ok b{color:var(--text);font-weight:500;overflow-wrap:anywhere}
 .emp-alt{font-size:13.5px}
 .emp-legal{grid-column:1/-1;margin:0!important;font-size:13px}
-.emp-legal a{color:var(--blue-bright)}
+.emp-legal a{color:var(--blue-bright);text-decoration:underline}
 .emp-alt a{color:var(--blue-bright);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 
 .footer{background:var(--bg-deep);position:relative;padding:30px 0;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--muted)}
@@ -232,6 +232,7 @@ thead .pkgtag{display:block;margin-top:6px;font-family:var(--body);font-size:13p
   </div>
 </header>
 
+<main>
 <section class="intro">
   <div class="container">
     <h1>Connecti amb el talent que es forma per al seu sector</h1>
@@ -240,7 +241,7 @@ thead .pkgtag{display:block;margin-top:6px;font-family:var(--body);font-size:13p
       <div><b>150</b><span>Assistents a la 1a edició</span></div>
       <div><b>8</b><span>Entitats del sector a la 1a edició</span></div>
       <div><b>160</b><span>Aforament de l'aula de ponències</span></div>
-      <div><b>Des de 175€</b><span>Estand tota la jornada</span></div>
+      <div><b>Des de 175€</b><span>IVA inclòs, estand tota la jornada</span></div>
     </div>
     <a class="intro-cta" href="#paquetes">Veure els paquets</a>
     <div class="prueba">
@@ -256,7 +257,7 @@ thead .pkgtag{display:block;margin-top:6px;font-family:var(--body);font-size:13p
         <span><img class="tall" src="../../assets/collab/aeae.png" alt="AEAE"></span>
       </div>
       <div class="fotos">
-        <figure><img src="../../assets/fotos/ponencia-800.webp" srcset="../../assets/fotos/ponencia-800.webp 800w, ../../assets/fotos/ponencia-1600.webp 1600w" sizes="(max-width:640px) 100vw, 560px" width="800" height="450" alt="Ponència d'Aena davant l'aula plena d'estudiants" loading="lazy" decoding="async"><figcaption>Ponència d'Aena</figcaption></figure>
+        <figure><img src="../../assets/fotos/aula-800.webp" srcset="../../assets/fotos/aula-800.webp 800w, ../../assets/fotos/aula-1600.webp 1600w" sizes="(max-width:640px) 100vw, 560px" width="800" height="450" alt="Aula plena durant la ponència d'Aena" loading="lazy" decoding="async"><figcaption>Ponència d'Aena</figcaption></figure>
         <figure><img src="../../assets/fotos/stands-800.webp" srcset="../../assets/fotos/stands-800.webp 800w, ../../assets/fotos/stands-1600.webp 1600w" sizes="(max-width:640px) 100vw, 560px" width="800" height="450" alt="Estudiants i empreses als estands del hall" loading="lazy" decoding="async"><figcaption>Estands al hall</figcaption></figure>
       </div>
       <p class="prueba-cta">Hi serà la seva empresa a la 2a edició? <a href="#paquetes">Veure els paquets</a></p>
@@ -295,10 +296,10 @@ thead .pkgtag{display:block;margin-top:6px;font-family:var(--body);font-size:13p
       <thead>
         <tr>
           <th></th>
-          <th class="pkg"><span class="pkgname">Despegue</span><span class="pkgprice">175€</span><span class="pkgtag">Presència bàsica</span></th>
-          <th class="pkg"><span class="pkgname">Conexión</span><span class="pkgprice">250€</span><span class="pkgtag">Per captar talent</span></th>
-          <th class="pkg"><span class="pkgname">Altitud</span><span class="pkgprice">275€</span><span class="pkgtag">Per presentar-se davant de tots els assistents</span></th>
-          <th class="pkg"><span class="pkgname">Primera Clase</span><span class="pkgprice">400€</span><span class="pkgtag">Tot inclòs</span></th>
+          <th class="pkg"><span class="pkgname">Despegue</span><span class="pkgprice">175€</span><span class="pkgiva">IVA inclòs</span><span class="pkgtag">Presència bàsica</span></th>
+          <th class="pkg"><span class="pkgname">Conexión</span><span class="pkgprice">250€</span><span class="pkgiva">IVA inclòs</span><span class="pkgtag">Per captar talent</span></th>
+          <th class="pkg"><span class="pkgname">Altitud</span><span class="pkgprice">275€</span><span class="pkgiva">IVA inclòs</span><span class="pkgtag">Per presentar-se davant de tots els assistents</span></th>
+          <th class="pkg"><span class="pkgname">Primera Clase</span><span class="pkgprice">400€</span><span class="pkgiva">IVA inclòs</span><span class="pkgtag">Tot inclòs</span></th>
         </tr>
       </thead>
       <tbody>
@@ -372,34 +373,36 @@ thead .pkgtag{display:block;margin-top:6px;font-family:var(--body);font-size:13p
       <p>Indiqui'ns quin paquet li interessa i la persona de contacte. Li respondrem per correu electrònic.</p>
       <form class="emp-form" id="empForm">
         <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="empWeb">Web</label><input type="text" id="empWeb" name="web" tabindex="-1" autocomplete="off"></div>
-        <div class="emp-field"><label for="empEmpresa">Empresa</label><input id="empEmpresa" name="empresa" required maxlength="120" autocomplete="organization"></div>
-        <div class="emp-field"><label for="empContacto">Persona de contacte</label><input id="empContacto" name="contacto" required maxlength="120" autocomplete="name"></div>
+        <div class="emp-field"><label for="empEmpresa">Empresa</label><input type="text" id="empEmpresa" name="empresa" required maxlength="120" autocomplete="organization"></div>
+        <div class="emp-field"><label for="empContacto">Persona de contacte</label><input type="text" id="empContacto" name="contacto" required maxlength="120" autocomplete="name"></div>
         <div class="emp-field"><label for="empEmail">Correu electrònic</label><input id="empEmail" name="email" type="email" required maxlength="200" autocomplete="email"></div>
         <div class="emp-field"><label for="empPaquete">Paquet</label>
           <select id="empPaquete" name="paquete">
-            <option value="Despegue">Despegue, 175€</option>
-            <option value="Conexión">Conexión, 250€</option>
-            <option value="Altitud">Altitud, 275€</option>
-            <option value="Primera Clase">Primera Clase, 400€</option>
+            <option value="Despegue">Despegue, 175€ (IVA inclòs)</option>
+            <option value="Conexión">Conexión, 250€ (IVA inclòs)</option>
+            <option value="Altitud">Altitud, 275€ (IVA inclòs)</option>
+            <option value="Primera Clase">Primera Clase, 400€ (IVA inclòs)</option>
             <option value="Por decidir" selected>Encara per decidir</option>
           </select>
         </div>
-        <div class="emp-field emp-wide"><label for="empMensaje">Missatge (opcional)</label><textarea id="empMensaje" name="mensaje" rows="3" maxlength="2000"></textarea></div>
+        <div class="emp-field emp-wide"><label for="empMensaje">Missatge (opcional)</label><textarea id="empMensaje" name="mensaje" rows="3" maxlength="2000"></textarea><span id="empCuenta" style="display:block;text-align:right;font-size:13px;opacity:.75;margin-top:4px">0 / 2000</span></div>
         <p class="emp-error" id="empError" role="alert" hidden></p>
         <button type="submit" class="emp-submit">Enviar la sol·licitud</button>
-        <p class="emp-legal">Les seves dades només s'utilitzen per gestionar aquesta sol·licitud (<a href="../privacidad/">política de privacitat</a>).</p>
+        <p class="emp-legal">L'organització de Fly &amp; Grow Sabadell fa servir les seves dades per gestionar aquesta sol·licitud. Pot demanar veure-les, corregir-les o esborrar-les a contacto@flyandgrow.es. <a href="../privacidad/">Política de privacitat</a>. Si es confirma la seva plaça, s'apliquen les <a href="../condicions-empreses/">condicions per a empreses</a>.</p>
       </form>
       <div class="emp-ok" id="empOk" hidden>
         <h3 id="empOkTitle" tabindex="-1">Sol·licitud enviada</h3>
-        <p>Li hem enviat una còpia a <b id="empOkEmail"></b>. Li respondrem els propers dies.</p>
+        <p>Li hem enviat una còpia a <b id="empOkEmail"></b>. Li respondrem els propers dies. Quan confirmem la seva plaça rebrà l'accés al seu panell, on veurà què necessitem i els candidats.</p>
       </div>
-      <p class="emp-alt">També ens pot escriure a <a href="mailto:flyandgrow.sabadell@gmail.com">flyandgrow.sabadell@gmail.com</a></p>
+      <p class="emp-alt">També ens pot escriure a <a href="mailto:contacto@flyandgrow.es">contacto@flyandgrow.es</a></p>
     </div>
   </div>
 </section>
 
+</main>
+
 <footer class="footer">
-  <div class="container">Fly & Grow Sabadell. Grau en Gestió Aeronàutica, UAB Campus Sabadell. <a href="../privacidad/" style="color:inherit;border-bottom:1px solid currentColor">Política de privacitat</a>. Web: <a href="https://guillermocort.es" target="_blank" rel="noopener" style="color:inherit;border-bottom:1px solid currentColor">Guillermo Cortés</a></div>
+  <div class="container">Fly & Grow Sabadell. Grau en Gestió Aeronàutica, UAB Campus Sabadell. <a href="../avis-legal/" style="color:inherit;border-bottom:1px solid currentColor">Avís legal</a>. <a href="../privacidad/" style="color:inherit;border-bottom:1px solid currentColor">Política de privacitat</a>. <a href="../condicions-empreses/" style="color:inherit;border-bottom:1px solid currentColor">Condicions per a empreses</a>. <a href="../accessibilitat/" style="color:inherit;border-bottom:1px solid currentColor">Accessibilitat</a>. Web: <a href="https://guillermocort.es" target="_blank" rel="noopener" style="color:inherit;border-bottom:1px solid currentColor">Guillermo Cortés</a></div>
 </footer>
 
 <script>
@@ -457,6 +460,7 @@ document.addEventListener('click', e => {
 
 const empForm = document.getElementById('empForm');
 const empError = document.getElementById('empError');
+empForm.mensaje.addEventListener('input', () => { document.getElementById('empCuenta').textContent = `${empForm.mensaje.value.length} / 2000`; });
 const empBtn = empForm.querySelector('.emp-submit');
 const empBtnText = empBtn.textContent;
 empForm.addEventListener('submit', async e => {
@@ -476,7 +480,7 @@ empForm.addEventListener('submit', async e => {
   } catch (err) {
     empError.innerHTML = err.message === 'invalid'
       ? 'Revisi les dades: en falta alguna o el correu no és vàlid.'
-      : 'No s\'ha pogut enviar. Torni-ho a provar d\'aquí a uns minuts o escrigui\'ns a <a href="mailto:flyandgrow.sabadell@gmail.com">flyandgrow.sabadell@gmail.com</a>.';
+      : 'No s\'ha pogut enviar. Torni-ho a provar d\'aquí a uns minuts o escrigui\'ns a <a href="mailto:contacto@flyandgrow.es">contacto@flyandgrow.es</a>.';
     empError.hidden = false;
     empBtn.disabled = false;
     empBtn.textContent = empBtnText;

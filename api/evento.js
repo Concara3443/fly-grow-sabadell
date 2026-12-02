@@ -7,8 +7,10 @@ const QRCode = require('qrcode');
 const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
 const store = require('./store');
 const correos = require('./emails');
+const excel = require('./excel');
 
 const BASE = process.env.PUBLIC_URL || 'https://flyandgrow.es';
+const URLS = require('./urls');
 const CODIGO = /^[a-f0-9]{20}$/;
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const min = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
@@ -19,7 +21,7 @@ function codigoEntrada(ed, email) {
   if (!/^[0-9a-f]{64}$/.test(process.env.CV_KEY || '')) return '';
   return crypto.createHmac('sha256', Buffer.from(process.env.CV_KEY, 'hex')).update(`entrada:${ed}:${String(email).trim().toLowerCase()}`).digest('hex').slice(0, 20);
 }
-const urlQr = (c) => `${BASE}/admin/?c=${c}#entrada`;
+const urlQr = (c) => `${URLS.equipo}?c=${c}#entrada`;
 
 // huecos de la edicion: de ee_inicio a ee_fin cada ee_min minutos
 function horas(ed) {
@@ -92,6 +94,8 @@ const TABLAS = [
   "ALTER TABLE ediciones ADD COLUMN IF NOT EXISTS ee_inicio CHAR(5) NOT NULL DEFAULT '19:30', ADD COLUMN IF NOT EXISTS ee_fin CHAR(5) NOT NULL DEFAULT '20:30', ADD COLUMN IF NOT EXISTS ee_min TINYINT UNSIGNED NOT NULL DEFAULT 10, ADD COLUMN IF NOT EXISTS horario TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS qr ENUM('no','entrevistas','entrada') NOT NULL DEFAULT 'no'",
   // qr: apagado | identifica a quien tiene entrevista | entrada al congreso. Se cambia en Ajustes
   'ALTER TABLE empresas ADD COLUMN IF NOT EXISTS mesas TINYINT UNSIGNED NOT NULL DEFAULT 1',
+  "ALTER TABLE ediciones ADD COLUMN IF NOT EXISTS ee_aula VARCHAR(80) NOT NULL DEFAULT ''",
+  "ALTER TABLE empresas ADD COLUMN IF NOT EXISTS aula VARCHAR(80) NOT NULL DEFAULT ''", // vacia: la general
   `CREATE TABLE IF NOT EXISTS turnos (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     empresa_id INT UNSIGNED NOT NULL, candidato_id INT UNSIGNED NOT NULL,
@@ -104,16 +108,44 @@ const TABLAS = [
     edicion_id INT UNSIGNED NOT NULL, email VARCHAR(200) NOT NULL,
     entrada_en DATETIME NOT NULL, por VARCHAR(40) NULL,
     PRIMARY KEY (edicion_id, email), FOREIGN KEY (edicion_id) REFERENCES ediciones(id)) ENGINE=InnoDB`,
+  // encuesta anonima: no se guarda quien responde. datos = { id de pregunta: respuesta }
+  'CREATE TABLE IF NOT EXISTS encuestas (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, edicion_id INT UNSIGNED NOT NULL, dia DATE NOT NULL, FOREIGN KEY (edicion_id) REFERENCES ediciones(id)) ENGINE=InnoDB',
+  'ALTER TABLE encuestas ADD COLUMN IF NOT EXISTS datos MEDIUMTEXT NULL, DROP COLUMN IF EXISTS general, DROP COLUMN IF EXISTS entrevistas, DROP COLUMN IF EXISTS volver, DROP COLUMN IF EXISTS gustado, DROP COLUMN IF EXISTS mejorar',
+  // preguntas (JSON; vacio = las de PREGUNTAS) y si se abre sola, o a mano
+  "ALTER TABLE ediciones ADD COLUMN IF NOT EXISTS encuesta MEDIUMTEXT NULL, ADD COLUMN IF NOT EXISTS encuesta_estado ENUM('auto','abierta','cerrada') NOT NULL DEFAULT 'auto'",
 ];
+
+// ---------- encuesta: preguntas editables en el panel ----------
+const TIPOS = ['nota', 'opcion', 'empresa', 'texto'];
+const PREGUNTAS = [
+  { id: 'general', tipo: 'nota', es: 'El congreso en general', ca: 'El congrés en general', obligatoria: true },
+  { id: 'entrevistas', tipo: 'nota', es: 'Las entrevistas, si hiciste alguna', ca: 'Les entrevistes, si en vas fer alguna', obligatoria: false },
+  { id: 'volver', tipo: 'opcion', es: '¿Volverías?', ca: 'Hi tornaries?', obligatoria: true, ops_es: ['Sí', 'Quizá', 'No'], ops_ca: ['Sí', 'Potser', 'No'] },
+  { id: 'gustado', tipo: 'texto', es: 'Lo que más te ha gustado', ca: 'El que més t’ha agradat', obligatoria: false },
+  { id: 'mejorar', tipo: 'texto', es: 'Lo que cambiarías', ca: 'El que canviaries', obligatoria: false },
+];
+const preguntasDe = (ed) => (ed.encuesta ? JSON.parse(ed.encuesta) : PREGUNTAS);
+
+// imagenes y PDF de uno en uno (como mucho dos a la vez y diez esperando): cientos a la vez llenaban la memoria
+let ocupados = 0;
+const cola = [];
+async function turno(f) {
+  if (ocupados >= 2) {
+    if (cola.length >= 10) throw Object.assign(new Error('Ocupado, prueba en un momento'), { status: 503 });
+    await new Promise((ok) => cola.push(ok));
+  }
+  ocupados++;
+  try { return await f(); } finally { ocupados--; cola.shift()?.(); }
+}
 
 module.exports = { TABLAS, codigoEntrada, horas, repartir, certificadoPdf };
 
 // codigo que se ensena a una persona: depende del modo de la edicion
 module.exports.qrDe = (ed, email, conTurnos) => (ed && (ed.qr === 'entrada' || (ed.qr === 'entrevistas' && conTurnos)) ? codigoEntrada(ed.id, email) : '');
 
-module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empresa, edicionActiva, mandar, VISIBLE }) => {
+module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empresa, edicionActiva, mandar, VISIBLE, texto }) => {
   const edicionDe = async (v) => (idDe(v) ? (await q('SELECT * FROM ediciones WHERE id = ?', [idDe(v)]))[0] : null) || edicionActiva();
-  const usuario = (req) => String(req.headers['x-flyandgrow-user'] || '').slice(0, 40);
+  const usuario = (req) => req.panel;
 
   // inscrito que corresponde a un codigo, en la edicion activa
   async function porCodigo(c) {
@@ -128,11 +160,15 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
     return a && hoy() >= x.ed.fecha ? x : null;
   }
 
+  const abiertaEncuesta = (ed) => !!ed && ed.encuesta_estado !== 'cerrada' && (ed.encuesta_estado === 'abierta' || (hoy() > ed.fecha && hoy() <= new Date(Date.parse(ed.fecha) + 31 * 86400000).toISOString().slice(0, 10)));
+
+  const empresasEnc = async (ed) => (preguntasDe(ed).some((p) => p.tipo === 'empresa') ? (await q("SELECT DISTINCT nombre FROM empresas WHERE edicion_id = ? AND estado = 'confirmada' ORDER BY nombre", [ed.id])).map((x) => x.nombre) : []);
+
   async function datosHorario(ed) {
     return {
-      edicion: { id: ed.id, nombre: ed.nombre, fecha: ed.fecha, ee_inicio: ed.ee_inicio, ee_fin: ed.ee_fin, ee_min: ed.ee_min, horario: ed.horario },
+      edicion: { id: ed.id, nombre: ed.nombre, fecha: ed.fecha, ee_inicio: ed.ee_inicio, ee_fin: ed.ee_fin, ee_min: ed.ee_min, ee_aula: ed.ee_aula, horario: ed.horario },
       horas: horas(ed),
-      empresas: await q("SELECT id, nombre, mesas FROM empresas WHERE edicion_id = ? AND entrevistas = 1 AND estado = 'confirmada' ORDER BY nombre", [ed.id]),
+      empresas: await q("SELECT id, nombre, mesas, aula FROM empresas WHERE edicion_id = ? AND entrevistas = 1 AND estado = 'confirmada' ORDER BY nombre", [ed.id]),
       turnos: await q('SELECT t.id, t.empresa_id, t.candidato_id, t.mesa, t.inicio, t.estado, c.nombre FROM turnos t JOIN candidatos c ON c.id = t.candidato_id JOIN empresas e ON e.id = t.empresa_id WHERE e.edicion_id = ?', [ed.id]),
       // entrevistas pedidas por las empresas y todavia validas
       pedidas: await q(`SELECT e.id AS empresa_id, c.id AS candidato_id, c.nombre FROM marcas m JOIN empresas e ON e.id = m.empresa_id JOIN candidatos c ON c.id = m.candidato_id AND ${VISIBLE}
@@ -170,22 +206,96 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
   return {
     // imagen del QR: va en el correo de confirmacion y en el panel del estudiante
     'GET /qr.png': async (req, res, url) => {
-      limite(req, 300);
+      limite(req, 600);
       const c = url.searchParams.get('c') || '';
-      if (!CODIGO.test(c)) throw fallo(404, 'No disponible');
-      const png = await QRCode.toBuffer(urlQr(c), { width: 440, margin: 2, errorCorrectionLevel: 'M' });
+      // solo codigos reales y con el QR encendido: cada imagen gasta memoria
+      const ed = await edicionActiva();
+      if (!CODIGO.test(c) || !ed || ed.qr === 'no' || !(await porCodigo(c))) throw fallo(404, 'No disponible');
+      const png = await turno(() => QRCode.toBuffer(urlQr(c), { width: 440, margin: 2, errorCorrectionLevel: 'M' }));
       res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800', 'X-Robots-Tag': 'noindex' });
       res.end(png);
     },
     'GET /certificado': async (req, res, url) => {
-      limite(req);
+      limite(req, 600);
       const c = url.searchParams.get('c') || '';
       const x = await asistente(c);
       if (!x) throw fallo(404, 'No hay ningún certificado con ese código');
       if (!url.searchParams.get('pdf')) return { nombre: x.r.nombre, edicion: x.ed.nombre, fecha: x.ed.fecha };
-      const pdf = await certificadoPdf({ nombre: x.r.nombre, edicion: x.ed.nombre, fecha: x.ed.fecha, codigo: c, lang: x.r.lang });
+      const pdf = await turno(() => certificadoPdf({ nombre: x.r.nombre, edicion: x.ed.nombre, fecha: x.ed.fecha, codigo: c, lang: x.r.lang }));
       res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Length': pdf.length, 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="certificado-flyandgrow.pdf"' });
       res.end(pdf);
+    },
+
+    // avisos al movil: un enlace ntfy:// por categoria (la app de Android lo abre y se suscribe) y su QR
+    'GET /admin/api/entrevistas/avisos': async () => {
+      const h = 'avisos.flyandgrow.es';
+      const temas = [['general', 'Mensajes de la organización'], ['inscripciones', 'Cada inscripción'], ['empresas', 'Solicitudes y movimientos de empresas'], ['entrevistas', 'Perfiles por revisar']];
+      const qr = (t) => QRCode.toDataURL(t, { margin: 1, width: 320 });
+      return { servidor: `https://${h}`, usuario: 'organizacion', clave: process.env.NTFY_LECTURA || '', pagina: await qr(`${URLS.equipo}#avisos`),
+        temas: await Promise.all(temas.map(async ([t, x]) => ({ tema: `fyg-${t}`, texto: x, enlace: `ntfy://${h}/fyg-${t}?display=${encodeURIComponent(`Fly & Grow ${t}`)}`, qr: await qr(`ntfy://${h}/fyg-${t}?display=${encodeURIComponent(`Fly & Grow ${t}`)}`) }))) };
+    },
+
+    // ---------- encuesta ----------
+    'GET /encuesta': async () => {
+      const ed = await edicionActiva();
+      return ed ? { abierta: abiertaEncuesta(ed), nombre: ed.nombre, preguntas: preguntasDe(ed), empresas: await empresasEnc(ed) } : { abierta: false, preguntas: [], empresas: [] };
+    },
+    'POST /encuesta': async (req) => {
+      limite(req, 400);
+      const ed = await edicionActiva();
+      if (!abiertaEncuesta(ed)) throw fallo(409, 'La encuesta no está abierta');
+      const d = await leerJson(req);
+      if (d.web) return { ok: true };
+      // tope diario: la encuesta es anonima y nadie puede llenarla de respuestas falsas
+      if (Number((await q('SELECT COUNT(*) AS n FROM encuestas WHERE edicion_id = ? AND dia = ?', [ed.id, hoy()]))[0].n) >= Number(process.env.ENCUESTA_DIA || 1500)) throw fallo(429, 'Demasiadas respuestas hoy');
+      const emp = await empresasEnc(ed);
+      const datos = {};
+      for (const p of preguntasDe(ed)) {
+        const v = d.r && Object.hasOwn(d.r, p.id) ? d.r[p.id] : null;
+        let x = null;
+        if (p.tipo === 'nota') x = Number.isInteger(v) && v >= 1 && v <= 5 ? v : null;
+        if (p.tipo === 'opcion') x = Number.isInteger(v) && v >= 0 && v < p.ops_es.length ? v : null;
+        if (p.tipo === 'empresa') x = emp.includes(v) ? v : null;
+        if (p.tipo === 'texto') x = texto(v, 600, false) || null;
+        if (x === null && p.obligatoria && !(p.tipo === 'empresa' && !emp.length)) throw fallo(400, 'Faltan respuestas');
+        if (x !== null) datos[p.id] = x;
+      }
+      if (!Object.keys(datos).length) throw fallo(400, 'Faltan respuestas');
+      await q('INSERT INTO encuestas (edicion_id, datos, dia) VALUES (?, ?, ?)', [ed.id, JSON.stringify(datos), hoy()]);
+      return { ok: true };
+    },
+    'GET /admin/api/entrevistas/encuesta': async (req, res, url) => {
+      const ed = await edicionDe(url.searchParams.get('ed'));
+      return { preguntas: preguntasDe(ed), estado: ed.encuesta_estado, abierta: abiertaEncuesta(ed), enlace: URLS.encuesta, respuestas: (await q('SELECT datos FROM encuestas WHERE edicion_id = ? ORDER BY id DESC', [ed.id])).map((x) => JSON.parse(x.datos)) };
+    },
+    'PUT /admin/api/entrevistas/encuesta': async (req) => {
+      const d = await leerJson(req);
+      const ed = await edicionDe(d.ed);
+      if (!['auto', 'abierta', 'cerrada'].includes(d.estado) || !Array.isArray(d.preguntas) || !d.preguntas.length || d.preguntas.length > 20) throw fallo(400, 'Pon entre 1 y 20 preguntas');
+      const ids = new Set();
+      const lista = d.preguntas.map((p) => {
+        if (!TIPOS.includes(p?.tipo)) throw fallo(400, 'Tipo de pregunta no válido');
+        const id = /^[a-z0-9]{1,20}$/.test(p.id || '') && !ids.has(p.id) ? p.id : crypto.randomBytes(5).toString('hex');
+        ids.add(id);
+        const x = { id, tipo: p.tipo, es: texto(p.es, 160), ca: texto(p.ca, 160, false), obligatoria: p.obligatoria === true };
+        if (p.tipo !== 'opcion') return x;
+        const ops = (l) => (Array.isArray(l) ? l : []).map((o) => texto(o, 80, false)).filter(Boolean);
+        x.ops_es = ops(p.ops_es); x.ops_ca = ops(p.ops_ca);
+        if (x.ops_es.length < 2 || x.ops_es.length > 12) throw fallo(400, `«${x.es}» necesita entre 2 y 12 opciones`);
+        if (x.ops_ca.length && x.ops_ca.length !== x.ops_es.length) throw fallo(400, `«${x.es}»: hay distinto número de opciones en catalán`);
+        return x;
+      });
+      // con respuestas ya recibidas no se cambia el tipo ni las opciones de una pregunta: descuadraria los resultados
+      const hay = (await q('SELECT 1 FROM encuestas WHERE edicion_id = ? LIMIT 1', [ed.id])).length > 0;
+      if (hay) for (const a of preguntasDe(ed)) { const b = lista.find((x) => x.id === a.id); if (b && (b.tipo !== a.tipo || String(b.ops_es) !== String(a.ops_es))) throw fallo(409, `Ya hay respuestas a «${a.es}». Quítala y crea otra.`); }
+      await q('UPDATE ediciones SET encuesta = ?, encuesta_estado = ? WHERE id = ?', [JSON.stringify(lista), d.estado, ed.id]);
+      return { ok: true };
+    },
+    'GET /admin/api/entrevistas/encuesta/excel': async (req, res, url) => {
+      const ed = await edicionDe(url.searchParams.get('ed'));
+      const ps = preguntasDe(ed);
+      const filas = (await q('SELECT datos, dia FROM encuestas WHERE edicion_id = ? ORDER BY id', [ed.id])).map((x) => { const r = JSON.parse(x.datos); return [x.dia, ...ps.map((p) => (p.tipo === 'opcion' ? p.ops_es[r[p.id]] ?? '' : r[p.id] ?? ''))]; });
+      excel.mandar(res, 'encuesta.xlsx', [{ nombre: 'Respuestas', titulo: `Encuesta, ${ed.nombre}`, cols: [['Día', 12], ...ps.map((p) => [p.es, p.tipo === 'texto' ? 50 : 22])], filas }]);
     },
 
     // ---------- entrada ----------
@@ -220,7 +330,7 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
       const ed = await edicionDe(d.ed);
       const m = Number(d.ee_min);
       if (!HORA.test(d.ee_inicio) || !HORA.test(d.ee_fin) || !Number.isInteger(m) || m < 5 || m > 60 || min(d.ee_fin) - min(d.ee_inicio) < m) throw fallo(400, 'Revisa las horas y la duración');
-      await q('UPDATE ediciones SET ee_inicio = ?, ee_fin = ?, ee_min = ?, horario = ? WHERE id = ?', [d.ee_inicio, d.ee_fin, m, d.horario === true ? 1 : 0, ed.id]);
+      await q('UPDATE ediciones SET ee_inicio = ?, ee_fin = ?, ee_min = ?, ee_aula = ?, horario = ? WHERE id = ?', [d.ee_inicio, d.ee_fin, m, texto(d.ee_aula ?? ed.ee_aula, 80, false), d.horario === true ? 1 : 0, ed.id]);
       // lo que ya no cae en ningun hueco se quita
       const validas = horas({ ee_inicio: d.ee_inicio, ee_fin: d.ee_fin, ee_min: m });
       const r = await q(`DELETE t FROM turnos t JOIN empresas e ON e.id = t.empresa_id WHERE e.edicion_id = ? AND t.estado = 'prevista' AND t.inicio NOT IN (${validas.map(() => '?').join(',')})`, [ed.id, ...validas]);
@@ -278,7 +388,7 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
       const [e] = await q("SELECT e.nombre, e.email, e.lang, d.nombre AS edicion, d.fecha FROM empresas e JOIN ediciones d ON d.id = e.edicion_id WHERE e.id = ? AND e.estado = 'confirmada'", [idDe((await leerJson(req)).id)]);
       if (!e) throw fallo(404, 'No disponible');
       if (hoy() <= e.fecha) throw fallo(400, 'La empresa podrá verlo a partir del día siguiente al congreso');
-      await mandar(e.email, correos.informeEmpresa({ empresa: e.nombre, edicion: e.edicion, url: `${BASE}/entrevistas/empresa/${e.lang === 'ca' ? '?l=ca' : ''}#informe`, lang: e.lang }));
+      await mandar(e.email, correos.informeEmpresa({ empresa: e.nombre, edicion: e.edicion, url: `${URLS.empresas}${e.lang === 'ca' ? '?l=ca' : ''}#informe`, lang: e.lang }));
       return { ok: true };
     },
   };

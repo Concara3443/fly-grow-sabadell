@@ -13,8 +13,9 @@ INDEX = [
     ('<meta property="og:url" content="https://flyandgrow.es/">', '<meta property="og:url" content="https://flyandgrow.es/ca/">'),
     ('Gratis. Empresas del sector aeronáutico, charlas y Entrevistas Express en el día. 5 de mayo de 2027, Campus Sabadell (UAB).',
      'Gratuït. Empreses del sector aeronàutic, xerrades i Entrevistes Express el mateix dia. 5 de maig de 2027, Campus Sabadell (UAB).'),
-    ('2º Congreso Aeronáutico Universitario, Campus Sabadell (UAB). Empresas del sector aeronáutico y estudiantes del Grau en Gestió Aeronàutica. 5 de mayo de 2027.',
-     '2n Congrés Aeronàutic Universitari, Campus Sabadell (UAB). Empreses del sector aeronàutic i estudiants del Grau en Gestió Aeronàutica. 5 de maig de 2027.'),
+    ('Fly and Grow Sabadell es el congreso aeronáutico universitario de la UAB. 5 de mayo de 2027: empresas del sector, ponencias y Entrevistas Express. Gratis para estudiantes.',
+     'Fly and Grow Sabadell és el congrés aeronàutic universitari de la UAB. 5 de maig de 2027: empreses del sector, ponències i Entrevistes Express. Gratuït per a estudiants.'),
+    ('Fly & Grow Sabadell | Congreso Aeronáutico de la UAB 2027', 'Fly & Grow Sabadell | Congrés Aeronàutic de la UAB 2027'),
     ('Fly & Grow Sabadell | Congreso Aeronáutico Universitario UAB', 'Fly & Grow Sabadell | Congrés Aeronàutic Universitari UAB'),
     ('Fly & Grow Sabadell, 5 de mayo de 2027, 15:00, Campus Sabadell', 'Fly & Grow Sabadell, 5 de maig de 2027, 15:00, Campus Sabadell'),
     ('2º Congreso Aeronáutico Universitario, organizado por estudiantes del Grau en Gestió Aeronàutica de la UAB (Campus Sabadell).',
@@ -40,7 +41,6 @@ INDEX = [
     ('>Horas<', '>Hores<'),
     ('El congreso es hoy. Te esperamos en el Campus Sabadell.',
      "El congrés és avui. T'esperem al Campus Sabadell."),
-    ('>Ver programa<', '>Veure el programa<'),
     # sobre
     ('Del aula al hangar', "De l'aula a l'hangar"),
     ('Lo organizan estudiantes del Grau en Gestió Aeronàutica de la UAB, una titulación prácticamente única en España. Su objetivo es reunir a las empresas del sector con quienes se están formando para trabajar en él, a través de stands, ponencias, Entrevistas Express y una simulación de control aéreo en directo con IVAO España.',
@@ -54,7 +54,7 @@ INDEX = [
     ('150 asistentes y 8 entidades del sector en una jornada en el Campus Sabadell.',
      '150 assistents i 8 entitats del sector en una jornada al Campus Sabadell.'),
     ('alt="Equipo organizador de Fly & Grow Sabadell con las camisetas del congreso en el hall"', 'alt="Equip organitzador de Fly & Grow Sabadell amb les samarretes del congrés al hall"'),
-    ('alt="Ponencia de Aena ante el aula llena de estudiantes"', "alt=\"Ponència d'Aena davant l'aula plena d'estudiants\""),
+    ('alt="Aula llena durante la ponencia de Aena"', "alt=\"Aula plena durant la ponència d'Aena\""),
     ('alt="Mesa redonda con exalumnos del grado en el escenario"', 'alt="Taula rodona amb exalumnes del grau a l\'escenari"'),
     ('alt="Estudiantes y empresas en los stands del hall"', 'alt="Estudiants i empreses als estands del hall"'),
     ('alt="Estudiantes probando un simulador de vuelo con joystick"', 'alt="Estudiants provant un simulador de vol amb joystick"'),
@@ -107,7 +107,24 @@ INDEX = [
     ('<span class="lbl">Fecha</span><b>05 May 2027</b>', '<span class="lbl">Data</span><b>05 Mai 2027</b>'),
     ('<span class="lbl">Duración</span>', '<span class="lbl">Durada</span>'),
     ('data-closed="Cerrado"><span class="lbl">Embarque</span><b>Abierto</b>', 'data-closed="Tancat"><span class="lbl">Embarcament</span><b>Obert</b>'),
+    ('Apúntate a las entrevistas', 'Apunta’t a les entrevistes'),
+    ('Entrevistas con empresas, con correo UAB y perfil hasta el 25 de abril.', 'Entrevistes amb empreses, amb correu UAB i perfil fins al 25 d’abril.'),
+    ('>Cómo funcionan<', '>Com funcionen<'),
+    ('>Entrevistas<', '>Entrevistes<'),
+    ('aria-label="Accesos rápidos"', 'aria-label="Accessos ràpids"'),
     ('>Crear mi perfil<', '>Crear el meu perfil<'),
+    ('href="entrevistas-express/">Entrevistas Express<', 'href="entrevistes-express/">Entrevistes Express<'),
+    ('href="como-llegar/">Cómo llegar<', 'href="com-arribar/">Com arribar-hi<'),
+    ('href="edicion-2026/">Edición 2026<', 'href="edicio-2026/">Edició 2026<'),
+    ('>Para empresas<', '>Per a empreses<'),
+    ('href="aviso-legal/"', 'href="avis-legal/"'),
+    ('>Aviso legal<', '>Avís legal<'),
+    ('href="bases-sorteo/"', 'href="bases-sorteig/"'),
+    ('>Bases del sorteo<', '>Bases del sorteig<'),
+    ('href="accesibilidad/"', 'href="accessibilitat/"'),
+    ('>Accesibilidad<', '>Accessibilitat<'),
+    ('aria-label="Páginas"', 'aria-label="Pàgines"'),
+    ('Hoy se han inscrito muchas personas: el correo de confirmación te llegará mañana.', 'Avui s’hi han inscrit moltes persones: el correu de confirmació t’arribarà demà.'),
     # faq
     ('Preguntas frecuentes', 'Preguntes freqüents'),
     ('¿Puedo asistir si no estudio en la UAB?',
@@ -150,12 +167,10 @@ INDEX = [
     ('<h2>Reserva tu plaza</h2>', '<h2>Reserva la teva plaça</h2>'),
     ('Inscripción confirmada',
      'Inscripció confirmada'),
-    ('Tu plaza para el 5 de mayo de 2027 a las 15:00 en el Campus Sabadell está confirmada. Hemos enviado la confirmación a <b id="successEmail"></b>. Si no la recibes en unos minutos, revisa la carpeta de correo no deseado.',
-     'La teva plaça per al 5 de maig de 2027 a les 15:00 al Campus Sabadell està confirmada. Hem enviat la confirmació a <b id="successEmail"></b>. Si no la reps en uns minuts, revisa la carpeta de correu brossa.'),
-    ('<b>Último paso para las Entrevistas Express:</b>',
-     '<b>Últim pas per a les Entrevistes Express:</b>'),
-    ('crea tu perfil de candidato</a> con tu correo UAB antes del 25 de abril. Lo revisamos y después eliges empresas.',
-     "crea el teu perfil de candidat</a> amb el teu correu UAB abans del 25 d'abril. El revisem i després tries empreses."),
+    ('Tu plaza para el 5 de mayo de 2027 a las 15:00 en el Campus Sabadell está confirmada. <span id="okAhora">Hemos enviado la confirmación a <b id="successEmail"></b>. Si no la recibes en unos minutos, revisa la carpeta de correo no deseado.',
+     'La teva plaça per al 5 de maig de 2027 a les 15:00 al Campus Sabadell està confirmada. <span id="okAhora">Hem enviat la confirmació a <b id="successEmail"></b>. Si no la reps en uns minuts, revisa la carpeta de correu brossa.'),
+    ('<b>Te falta el perfil para las Entrevistas Express.</b> Con tu correo UAB, antes del 25 de abril. Lo revisamos y después eliges empresas.',
+     "<b>Et falta el perfil per a les Entrevistes Express.</b> Amb el teu correu UAB, abans del 25 d'abril. El revisem i després tries empreses."),
     ('https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Fly%20%26%20Grow%20Sabadell%202027&amp;dates=20270505T130000Z/20270505T183000Z&amp;ctz=Europe/Madrid&amp;details=2%C2%BA%20Congreso%20Aeron%C3%A1utico%20Universitario%20de%20la%20UAB.%20Una%20tarde%20con%20empresas%20del%20sector%20aeron%C3%A1utico%2C%20ponencias%2C%20mesa%20redonda%20con%20exalumnos%2C%20control%20a%C3%A9reo%20en%20directo%20con%20IVAO%20Espa%C3%B1a%20y%20Entrevistas%20Express.%0A%0APrograma%3A%0A15%3A00%20Apertura%3A%20stands%20y%20ponencias%0A17%3A30%20Charlas%20del%20sector%0A19%3A30%20Networking%20y%20Entrevistas%20Express%0A20%3A30%20Fin%20de%20la%20jornada%0A%0ALugar%3A%20Escola%20d%27Enginyeria%20UAB%2C%20Carrer%20dels%20Emprius%202%2C%2008202%20Sabadell%0AC%C3%B3mo%20llegar%3A%20https%3A//maps.app.goo.gl/AoXZpFzdLGN8G7he6%0A%0ASi%20vas%20a%20las%20Entrevistas%20Express%2C%20trae%20un%20par%20de%20CV%20impresos.%0AM%C3%A1s%20info%3A%20https%3A//flyandgrow.es%0A%0ANos%20vemos%20en%20pista.&amp;location=Escola%20d%27Enginyeria%20UAB%2C%20Carrer%20dels%20Emprius%202%2C%2008202%20Sabadell', 'https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Fly%20%26%20Grow%20Sabadell%202027&amp;dates=20270505T130000Z/20270505T183000Z&amp;ctz=Europe/Madrid&amp;details=2n%20Congr%C3%A9s%20Aeron%C3%A0utic%20Universitari%20de%20la%20UAB.%20Una%20tarda%20amb%20empreses%20del%20sector%20aeron%C3%A0utic%2C%20pon%C3%A8ncies%2C%20taula%20rodona%20amb%20exalumnes%2C%20control%20aeri%20en%20directe%20amb%20IVAO%20Espanya%20i%20Entrevistes%20Express.%0A%0APrograma%3A%0A15%3A00%20Obertura%3A%20estands%20i%20pon%C3%A8ncies%0A17%3A30%20Xerrades%20del%20sector%0A19%3A30%20Networking%20i%20Entrevistes%20Express%0A20%3A30%20Fi%20de%20la%20jornada%0A%0ALloc%3A%20Escola%20d%27Enginyeria%20UAB%2C%20Carrer%20dels%20Emprius%202%2C%2008202%20Sabadell%0ACom%20arribar-hi%3A%20https%3A//maps.app.goo.gl/AoXZpFzdLGN8G7he6%0A%0ASi%20vas%20a%20les%20Entrevistes%20Express%2C%20porta%20un%20parell%20de%20CV%20impresos.%0AM%C3%A9s%20info%3A%20https%3A//flyandgrow.es/ca/%0A%0AEns%20veiem%20a%20pista.&amp;location=Escola%20d%27Enginyeria%20UAB%2C%20Carrer%20dels%20Emprius%202%2C%2008202%20Sabadell'),
     ('href="../assets/flyandgrow-2027.ics" download="flyandgrow-2027.ics"', 'href="../assets/flyandgrow-2027-ca.ics" download="flyandgrow-2027.ics"'),
     ('Confirmar inscripción', 'Confirmar la inscripció'),
@@ -189,7 +204,7 @@ INDEX = [
     ('Sujeta a un mínimo de preinscripciones y a las plazas que ofrezca cada empresa.', 'Subjecta a un mínim de preinscripcions i a les places que ofereixi cada empresa.'),
     ('<span class="lbl">Abierto a</span><span class="val">Cualquier grado</span>', '<span class="lbl">Obert a</span><span class="val">Qualsevol grau</span>'),
     ('<span class="lbl">Inscripción</span><span class="val">1 minuto</span>', '<span class="lbl">Inscripció</span><span class="val">1 minut</span>'),
-    ('Sin compromiso. Tus datos solo se utilizan para gestionar tu inscripción', "Sense compromís. Les teves dades només s'utilitzen per gestionar la teva inscripció"),
+    ('La organización de Fly &amp; Grow Sabadell usa tus datos para gestionar tu inscripción y enviarte la confirmación, un recordatorio y una encuesta. En el congreso se hacen fotos y vídeos. Puedes pedir verlos, corregirlos o borrarlos en contacto@flyandgrow.es.', "L'organització de Fly &amp; Grow Sabadell fa servir les teves dades per gestionar la inscripció i enviar-te la confirmació, un recordatori i una enquesta. Al congrés es fan fotos i vídeos. Pots demanar veure-les, corregir-les o esborrar-les a contacto@flyandgrow.es."),
     ('Entrevistas Express', 'Entrevistes Express'),
 ]
 
@@ -203,7 +218,7 @@ EMPRESAS = [
     ('<title>Empresas | Fly & Grow Sabadell</title>', '<title>Empreses | Fly & Grow Sabadell</title>'),
     ('srcset="../assets/', 'srcset="../../assets/'),
     (' ../assets/fotos/', ' ../../assets/fotos/'),
-    ('alt="Ponencia de Aena ante el aula llena de estudiantes"', "alt=\"Ponència d'Aena davant l'aula plena d'estudiants\""),
+    ('alt="Aula llena durante la ponencia de Aena"', "alt=\"Aula plena durant la ponència d'Aena\""),
     ('alt="Estudiantes y empresas en los stands del hall"', 'alt="Estudiants i empreses als estands del hall"'),
     ('>Ponencia de Aena<', ">Ponència d'Aena<"),
     ('>Stands en el hall<', '>Estands al hall<'),
@@ -221,7 +236,7 @@ EMPRESAS = [
     ('<h2>Talento que no encontrará en otra feria</h2>', '<h2>Talent que no trobarà en cap altra fira</h2>'),
     ('Estudiantes del Grau en Gestió Aeronàutica, una titulación prácticamente única en España, formados específicamente para su sector.', "Estudiants del Grau en Gestió Aeronàutica, una titulació pràcticament única a Espanya, formats específicament per al seu sector."),
     ('<span>Entidades del sector en la 1ª edición</span>', '<span>Entitats del sector a la 1a edició</span>'),
-    ('Sus datos solo se utilizan para gestionar esta solicitud (<a href="../privacidad/">política de privacidad</a>).', "Les seves dades només s'utilitzen per gestionar aquesta sol·licitud (<a href=\"../privacidad/\">política de privacitat</a>)."),
+    ('La organización de Fly &amp; Grow Sabadell usa sus datos para gestionar esta solicitud. Puede pedir verlos, corregirlos o borrarlos en contacto@flyandgrow.es. <a href="../privacidad/">Política de privacidad</a>. Si se confirma su plaza, se aplican las <a href="../condiciones-empresas/">condiciones para empresas</a>.', "L'organització de Fly &amp; Grow Sabadell fa servir les seves dades per gestionar aquesta sol·licitud. Pot demanar veure-les, corregir-les o esborrar-les a contacto@flyandgrow.es. <a href=\"../privacidad/\">Política de privacitat</a>. Si es confirma la seva plaça, s'apliquen les <a href=\"../condicions-empreses/\">condicions per a empreses</a>."),
     ('>Política de privacidad<', '>Política de privacitat<'),
     ('<h2 class="tabla-title">Paquetes</h2>', '<h2 class="tabla-title">Paquets</h2>'),
     ('<b>Entrevistas Express</b>', '<b>Entrevistes Express</b>'),
@@ -231,7 +246,14 @@ EMPRESAS = [
      "Fly & Grow Sabadell reuneix estudiants del Grau en Gestió Aeronàutica de la UAB, una titulació molt específica i pràcticament única a Espanya. El 5 de maig de 2027 la seva empresa pot disposar d'estand, ponència o entrevistes directes amb ells al Campus Sabadell."),
     ('Asistentes en la 1ª edición', 'Assistents a la 1a edició'),
     ('Aforo del aula de ponencias', "Aforament de l'aula de ponències"),
-    ('<b>Desde 175€</b><span>Stand toda la jornada</span>', '<b>Des de 175€</b><span>Estand tota la jornada</span>'),
+    ('<b>Desde 175€</b><span>IVA incluido, stand toda la jornada</span>', '<b>Des de 175€</b><span>IVA inclòs, estand tota la jornada</span>'),
+    ('IVA incluido', 'IVA inclòs'),
+    ('href="../condiciones-empresas/"', 'href="../condicions-empreses/"'),
+    ('>Condiciones para empresas<', '>Condicions per a empreses<'),
+    ('href="../aviso-legal/"', 'href="../avis-legal/"'),
+    ('>Aviso legal<', '>Avís legal<'),
+    ('href="../accesibilidad/"', 'href="../accessibilitat/"'),
+    ('>Accesibilidad<', '>Accessibilitat<'),
     # tabla
     ('Presencia básica', 'Presència bàsica'),
     ('Para captar talento', 'Per captar talent'),
@@ -290,8 +312,8 @@ EMPRESAS = [
     ('Mensaje (opcional)', 'Missatge (opcional)'),
     ('>Enviar solicitud<', '>Enviar la sol·licitud<'),
     ('>Solicitud enviada<', '>Sol·licitud enviada<'),
-    ('Le hemos enviado una copia a <b id="empOkEmail"></b>. Le responderemos en los próximos días.',
-     'Li hem enviat una còpia a <b id="empOkEmail"></b>. Li respondrem els propers dies.'),
+    ('Le hemos enviado una copia a <b id="empOkEmail"></b>. Le responderemos en los próximos días. Cuando confirmemos su plaza recibirá el acceso a su panel, donde verá qué necesitamos y los candidatos.',
+     'Li hem enviat una còpia a <b id="empOkEmail"></b>. Li respondrem els propers dies. Quan confirmem la seva plaça rebrà l\'accés al seu panell, on veurà què necessitem i els candidats.'),
     ('También puede escribirnos a',
      'També ens pot escriure a'),
     ("'Enviando...'", "'Enviant...'"),
@@ -313,3 +335,111 @@ for src, dst, pairs in PAGES:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(s)
     print(f'{dst} generado')
+
+# ---------- paginas propias para buscadores (programa, entrevistas, como llegar, edicion anterior) ----------
+# El contenido sale de las secciones de index.html y ca/index.html: no se editan a mano.
+import json
+import re
+
+TXT = {
+    'es': dict(volver='Volver a la web', otra='Català', cta='Apúntate a las entrevistas', ins='Inscríbete gratis', emp='Para empresas', priv='Política de privacidad', avr='aviso-legal', avt='Aviso legal',
+               pie="Fly & Grow Sabadell, congreso aeronáutico universitario de la UAB. Miércoles 5 de mayo de 2027, de 15:00 a 20:30, Campus Sabadell."),
+    'ca': dict(volver='Tornar al web', otra='Castellano', cta='Apunta’t a les entrevistes', ins='Inscriu-te gratis', emp='Per a empreses', priv='Política de privacitat', avr='avis-legal', avt='Avís legal',
+               pie="Fly & Grow Sabadell, congrés aeronàutic universitari de la UAB. Dimecres 5 de maig de 2027, de 15:00 a 20:30, Campus Sabadell."),
+}
+LLEGAR = {
+    'es': """<section class="section-pad"><div class="container texto"><p>El congreso es en la Escola d'Enginyeria de la UAB, en el centro de Sabadell.</p>
+<dl><dt>Dirección</dt><dd>Carrer dels Emprius, 2, 08202 Sabadell (Barcelona)</dd><dt>Cuándo</dt><dd>Miércoles 5 de mayo de 2027, de 15:00 a 20:30. Puedes venir solo a una parte.</dd><dt>En tren</dt><dd>Las estaciones de Renfe y de FGC de Sabadell quedan a pocos minutos a pie.</dd><dt>Ponencias</dt><dd>Aula 12</dd><dt>Stands</dt><dd>Hall de la planta -1</dd></dl>
+<p><a class="btn btn-outline" href="https://maps.app.goo.gl/AoXZpFzdLGN8G7he6" target="_blank" rel="noopener">Abrir en el mapa</a></p></div></section>""",
+    'ca': """<section class="section-pad"><div class="container texto"><p>El congrés és a l'Escola d'Enginyeria de la UAB, al centre de Sabadell.</p>
+<dl><dt>Adreça</dt><dd>Carrer dels Emprius, 2, 08202 Sabadell (Barcelona)</dd><dt>Quan</dt><dd>Dimecres 5 de maig de 2027, de 15:00 a 20:30. Pots venir només a una part.</dd><dt>En tren</dt><dd>Les estacions de Renfe i d'FGC de Sabadell són a pocs minuts a peu.</dd><dt>Ponències</dt><dd>Aula 12</dd><dt>Estands</dt><dd>Hall de la planta -1</dd></dl>
+<p><a class="btn btn-outline" href="https://maps.app.goo.gl/AoXZpFzdLGN8G7he6" target="_blank" rel="noopener">Obrir al mapa</a></p></div></section>""",
+}
+# clave: (es: ruta, titulo, menu, descripcion), (ca: ...), secciones del index
+PROPIAS = [
+    (('entrevistas-express', 'Entrevistas Express con empresas', 'Entrevistas Express', 'Entrevistas de 5 a 10 minutos con empresas aeronáuticas en Fly & Grow Sabadell. Crea tu perfil con tu correo UAB antes del 25 de abril de 2027.'),
+     ('entrevistes-express', 'Entrevistes Express amb empreses', 'Entrevistes Express', 'Entrevistes de 5 a 10 minuts amb empreses aeronàutiques a Fly & Grow Sabadell. Crea el teu perfil amb el correu UAB abans del 25 d’abril de 2027.'), ['speed']),
+    (('programa', 'Programa del 5 de mayo de 2027', 'Programa', 'Programa de Fly & Grow Sabadell 2027: stands, ponencias, charlas del sector, control aéreo en directo y Entrevistas Express. De 15:00 a 20:30.'),
+     ('programa', 'Programa del 5 de maig de 2027', 'Programa', 'Programa de Fly & Grow Sabadell 2027: estands, ponències, xerrades del sector, control aeri en directe i Entrevistes Express. De 15:00 a 20:30.'), ['programa', 'atc']),
+    (('como-llegar', 'Cómo llegar al Campus Sabadell de la UAB', 'Cómo llegar', "Cómo llegar a Fly & Grow Sabadell: Escola d'Enginyeria de la UAB, Carrer dels Emprius 2, a pocos minutos de Renfe y FGC."),
+     ('com-arribar', 'Com arribar al Campus Sabadell de la UAB', 'Com arribar-hi', "Com arribar a Fly & Grow Sabadell: Escola d'Enginyeria de la UAB, Carrer dels Emprius 2, a pocs minuts de Renfe i FGC."), None),
+    (('edicion-2026', 'Edición 2026 de Fly and Grow Sabadell', 'Edición 2026', 'Fotos y empresas de la primera edición de Fly & Grow Sabadell, el 6 de mayo de 2026, con 150 asistentes y 8 entidades del sector.'),
+     ('edicio-2026', 'Edició 2026 de Fly and Grow Sabadell', 'Edició 2026', 'Fotos i empreses de la primera edició de Fly & Grow Sabadell, el 6 de maig de 2026, amb 150 assistents i 8 entitats del sector.'), ['galeria', 'colabora']),
+]
+EXTRA = """
+.cab{border-bottom:1px solid var(--line);padding:16px 0}
+.cab .container{display:flex;justify-content:space-between;align-items:center;gap:14px 24px;flex-wrap:wrap}
+.cab .plate{padding:8px 14px}.cab .plate img{height:24px;width:auto}
+.cab nav{display:flex;gap:6px 20px;flex-wrap:wrap;font-family:var(--mono);font-size:13px}
+.cab nav a{color:var(--muted);padding:10px 0}.cab nav a:hover,.cab nav a[aria-current]{color:var(--text)}
+.pag h1{font-size:clamp(38px,7vw,64px);padding-top:56px}
+.pag .section-pad{padding:44px 0}.pag .speed{background:none}.pag .pass-stub::before,.pag .pass-stub::after{background:var(--bg-deep)}
+.pag .acciones{display:flex;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:70px}.pag .acciones .btn{font-size:15px;padding:16px 26px}
+.pag .ticker-track{animation:none;width:auto;flex-wrap:wrap}.pag .ticker-wrap{mask-image:none;-webkit-mask-image:none}
+.texto{font-size:17px}.texto dl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:12px 24px;margin:26px 0}.texto dt{color:var(--muted)}
+"""
+MAPA = {'https://flyandgrow.es/', 'https://flyandgrow.es/ca/', 'https://flyandgrow.es/empresas/', 'https://flyandgrow.es/ca/empresas/', 'https://estudiantes.flyandgrow.es/'}
+
+
+def seccion(html, clave):
+    m = re.search(r'<section class="[^"]*"? ?[^>]*id="%s".*?</section>' % clave, html, re.S) if clave != 'colabora' else re.search(r'<section class="colabora">.*?</section>', html, re.S)
+    if not m:
+        raise SystemExit(f'No encuentro la seccion {clave}')
+    return m.group(0)
+
+
+for idi, (lang, base) in enumerate([('es', '/'), ('ca', '/ca/')]):
+    idx = (root / ('index.html' if lang == 'es' else 'ca/index.html')).read_text()
+    css = re.search(r'<style>(.*?)</style>', idx, re.S).group(1)
+    fuentes = '\n'.join(re.findall(r'<link[^>]*/assets/fonts/[^>]*>', idx))
+    t = TXT[lang]
+    for p in PROPIAS:
+        ruta, titulo, menu, desc = p[idi]
+        otra = p[1 - idi][0]
+        url, url2 = f'https://flyandgrow.es{base}{ruta}/', f'https://flyandgrow.es{"/ca/" if lang == "es" else "/"}{otra}/'
+        MAPA.add(url)
+        cuerpo = '\n'.join(seccion(idx, k) for k in p[2]) if p[2] else LLEGAR[lang]
+        cuerpo = re.sub(r'(?<=["\s,])(?:\.\./)?assets/', '/assets/', cuerpo)
+        cuerpo = cuerpo.replace('href="empresas/"', f'href="{base}empresas/"').replace('href="#', f'href="{base}#').replace('href="../empresas/"', f'href="{base}empresas/"')
+        if p[2]:  # el titulo de la pagina ya dice lo mismo que el primer titulo de la seccion
+            cuerpo = re.sub(r'<h2[^>]*>.*?</h2>', '', cuerpo, count=1, flags=re.S)
+        cuerpo = cuerpo.replace('id="speed"', '').replace('loading="lazy" ', '', 1)
+        if p[2] == ['speed']:  # sin el contador, que necesita el script de la portada
+            cuerpo = cuerpo.replace('<div class="countdown-num" id="eeDays" aria-hidden="true"></div>', '')
+        nav = ''.join(f'<a href="{base}{q[idi][0]}/"{' aria-current="page"' if q is p else ""}>{q[idi][2]}</a>' for q in PROPIAS) + f'<a href="{base}empresas/">{t["emp"]}</a><a href="{url2.replace("https://flyandgrow.es", "")}" lang="{"ca" if lang == "es" else "es"}">{t["otra"]}</a>'
+        migas = json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Fly & Grow Sabadell', 'item': f'https://flyandgrow.es{base}'}, {'@type': 'ListItem', 'position': 2, 'name': menu, 'item': url}]}, ensure_ascii=False)
+        es, ca = (url, url2) if lang == 'es' else (url2, url)
+        out = root / base.strip('/') / ruta / 'index.html'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(f"""<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{titulo} | Fly & Grow Sabadell</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="es" href="{es}">
+<link rel="alternate" hreflang="ca" href="{ca}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{titulo} | Fly & Grow Sabadell">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://flyandgrow.es/assets/og-2027{'' if lang == 'es' else '-ca'}.png">
+<meta property="og:site_name" content="Fly & Grow Sabadell">
+<link rel="icon" href="/assets/favicon.ico">
+{fuentes}
+<style>{css}{EXTRA}</style>
+<script type="application/ld+json">{migas}</script>
+</head>
+<body>
+<header class="cab"><div class="container"><a href="{base}" class="plate"><img src="/assets/logo-color.png" alt="Fly & Grow Sabadell"></a><nav>{nav}</nav></div></header>
+<main class="pag"><div class="container"><h1>{titulo}</h1></div>
+{cuerpo}
+<div class="container acciones"><a href="/entrevistas/{'' if lang == 'es' else '?l=ca'}" class="btn btn-ee">{t['cta']}</a><a href="{base}#inscripcion" class="btn btn-fill">{t['ins']}</a></div></main>
+<footer class="footer"><div class="container"><p class="footer-tag" style="max-width:60ch">{t['pie']}</p><div class="footer-bottom"><a href="{base}" style="color:inherit;border-bottom:1px solid currentColor">{t['volver']}</a>. <a href="{base}privacidad/" style="color:inherit;border-bottom:1px solid currentColor">{t['priv']}</a>. <a href="{base}{t['avr']}/" style="color:inherit;border-bottom:1px solid currentColor">{t['avt']}</a></div></div></footer>
+</body>
+</html>
+""")
+        print(f'{out.relative_to(root)} generado')
+(root / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in sorted(MAPA, key=lambda u: (u.count('/'), u))) + '</urlset>\n')

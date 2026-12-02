@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fly & Grow Sabadell</title>
-<meta name="description" content="2º Congreso Aeronáutico Universitario, Campus Sabadell (UAB). Empresas del sector aeronáutico y estudiantes del Grau en Gestió Aeronàutica. 5 de mayo de 2027.">
+<title>Fly & Grow Sabadell | Congreso Aeronáutico de la UAB 2027</title>
+<meta name="description" content="Fly and Grow Sabadell es el congreso aeronáutico universitario de la UAB. 5 de mayo de 2027: empresas del sector, ponencias y Entrevistas Express. Gratis para estudiantes.">
 <link rel="canonical" href="https://flyandgrow.es/">
 <link rel="alternate" hreflang="es" href="https://flyandgrow.es/">
 <link rel="alternate" hreflang="ca" href="https://flyandgrow.es/ca/">
+<link rel="alternate" hreflang="x-default" href="https://flyandgrow.es/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://flyandgrow.es/">
 <meta property="og:title" content="Fly & Grow Sabadell | Congreso Aeronáutico Universitario UAB">
@@ -19,9 +20,8 @@
 <meta property="og:site_name" content="Fly & Grow Sabadell">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>
 /* azul oficial fly&grow #223D58 = superficie de la tira de embarque y banda de la tarjeta de embarque; el cielo ya es azul, asi que las solapas del contador van en negro tipo Solari con digitos en --paper.
    verde uab #008539 = senal de 'autorizado' (pasos, confirmacion); --green-text es el mismo
@@ -61,6 +61,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:0.02em;text-wrap:balance;line
 h2{font-size:clamp(32px,4.6vw,52px)}
 .section-pad{padding:110px 0}
 [hidden]{display:none !important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 p{text-wrap:pretty}
 :focus-visible{outline:2px solid var(--blue-bright);outline-offset:3px}
 ::placeholder{color:var(--muted);opacity:1}
@@ -116,6 +117,9 @@ p{text-wrap:pretty}
 .nav-links a:hover::after{transform:scaleX(1)}
 .nav-cta{border:1px solid var(--blue-bright);color:var(--blue-bright);padding:8px 16px;border-radius:var(--r);line-height:1.2}
 .nav-cta::after{display:none}
+.nav-links .nav-ee{background:var(--green);border-color:var(--green);color:#fff}
+.nav-links .nav-ee:hover{background:#00702f;color:#fff}
+.nav-links{gap:26px}
 .nav-links .nav-lang{color:var(--blue-text)}
 .nav-links .nav-cta:hover{background:var(--blue-bright);color:var(--bg-deep)}
 /* la nav va por encima del menu abierto, asi la hamburguesa (que pasa a X) siempre se puede pulsar */
@@ -129,10 +133,12 @@ p{text-wrap:pretty}
 .mobile-menu a{font-family:var(--display);font-size:38px;color:var(--text)}
 .mobile-menu .menu-lang{font-family:var(--mono);font-size:14px;color:var(--blue-text);padding:12px 0}
 @media(min-width:921px){.mobile-menu{display:none}}
-.mobile-menu .btn-fill{font-family:var(--mono);font-size:15px;color:var(--blue);margin-top:10px}
+.mobile-menu .btn{font-family:var(--mono);font-size:15px}
+.mobile-menu .btn-fill{color:var(--blue)}
+.mobile-menu .btn-ee{margin-top:10px}
 
 /* hero, con el split-flap real de tablon de salidas */
-.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--nav-h) + 30px) 20px 50px;position:relative;overflow:hidden}
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--nav-h) + 30px) 20px 50px;position:relative;overflow:hidden}
 /* pantalla de radar real: anillos fijos + barrido que gira, nada de circulos pulsando */
 .hero-scope{position:absolute;top:50%;left:50%;width:min(880px,92vmin);height:min(880px,92vmin);transform:translate(-50%,-50%);z-index:0;pointer-events:none;opacity:.55;mask-image:radial-gradient(circle,#000 55%,transparent 78%);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 78%)}
 .scope-ring{position:absolute;border:1px solid var(--line);border-radius:50%}
@@ -172,11 +178,17 @@ p{text-wrap:pretty}
 .flapdigit .leaf{z-index:4}
 .flapdigit .leaf.top{transform-origin:bottom center}
 .flapdigit .leaf.bottom{transform-origin:top center;z-index:3}
-.hero-ctas{display:flex;gap:16px;margin-top:42px;flex-wrap:wrap;justify-content:center}
+.hero-ctas{display:flex;gap:16px;margin-top:30px;flex-wrap:wrap;justify-content:center}
+.hero-ctas .btn{font-size:15px;padding:17px 30px;justify-content:center}
+@media(min-width:721px) and (max-height:860px){.hero .flapboard{font-size:clamp(60px,15vh,120px)}}
+.hero-nota{margin-top:16px;font-size:14.5px;color:var(--text);max-width:44ch}
+.hero-nota a{color:var(--blue-bright);border-bottom:1px solid currentColor}
 .btn{font-family:var(--mono);font-size:13px;padding:14px 28px;border-radius:var(--r);transition:transform .2s ease,background .2s ease,border-color .2s ease,color .2s ease;display:inline-flex;align-items:center;gap:8px}
 .btn:hover{transform:translateY(-2px)}
 .btn-fill{background:var(--paper);color:var(--blue);border:1px solid var(--paper);font-weight:600}
 .btn-fill:hover{background:#fff}
+.btn-ee{background:var(--green);color:#fff;border:1px solid var(--green);font-weight:600}
+.btn-ee:hover{background:#00702f;border-color:#00702f}
 .btn-outline{background:transparent;color:var(--text);border:1px solid var(--line)}
 .btn-outline:hover{border-color:var(--blue-bright);color:var(--blue-bright)}
 
@@ -261,9 +273,8 @@ p{text-wrap:pretty}
 .pass.closed .pass-close .pass-days-lbl{color:var(--blue)}
 .pass-close{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:nowrap;margin:18px 26px 0;padding:12px 14px;background:#E1E7ED;border-radius:3px}
 .pass-close b{font-family:var(--mono);font-size:15px;font-weight:600}
-.pass.closed .pass-cta{display:none}
-.pass-cta{justify-content:center;background:var(--blue);color:var(--paper);font-weight:600;font-size:14px;padding:15px 18px}
-.pass-cta:hover{background:#1a3048}
+
+.pass-cta{justify-content:center;text-align:center;font-size:16px;line-height:1.3;padding:20px 16px}
 .pass-fine{font-size:13px;color:var(--muted);margin-top:16px}
 
 /* atc / ivao */
@@ -299,6 +310,9 @@ p{text-wrap:pretty}
 .checkbox-row input{width:22px;height:22px;flex:none;accent-color:var(--blue-bright)}
 .checkbox-row label{padding:12px 0}
 .checkbox-row label{font-size:14.5px;color:var(--text);font-family:var(--body)}
+.destacada{border:1px solid var(--green);border-radius:var(--r);background:rgba(0,133,57,.14);padding:6px 14px;margin-bottom:10px}
+.destacada label{font-weight:600;flex:1;cursor:pointer}
+.destacada+.field-hint{margin:0 0 22px}
 .form-submit{width:100%;justify-content:center;margin-top:6px}
 .form-strip{margin:-40px -40px 30px;border:0;border-radius:var(--r) var(--r) 0 0}
 .form-strip div{flex:1;text-align:center}
@@ -315,7 +329,8 @@ p{text-wrap:pretty}
 .success-state h3:focus{outline:none}
 .success-state b{color:var(--text);font-weight:500;overflow-wrap:anywhere}
 .success-speed{margin-top:12px}
-.success-speed a{color:var(--blue-bright);border-bottom:1px solid currentColor}
+.success-speed{padding:18px;border:1px solid var(--green);border-radius:var(--r);background:rgba(0,133,57,.14)}
+.success-speed .btn{margin-top:12px}
 .success-cals{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .success-cals .btn{justify-content:center}
 .success-speed b{color:var(--text);font-weight:600}
@@ -338,6 +353,9 @@ p{text-wrap:pretty}
 .footer-brand .plate img{height:26px;width:auto}
 .footer-brand .uabmark{height:30px;width:auto}
 .footer-tag{color:var(--muted);font-size:13px;margin-top:12px;font-family:var(--mono);max-width:36ch}
+.footer-nav{display:grid;gap:4px}
+.footer-nav a{padding:10px 0;font-size:15px}
+.footer-nav a:hover{color:var(--blue-bright)}
 .footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .footer-contact a{padding:12px 0;font-family:var(--mono);font-size:13px;color:var(--blue-bright);text-decoration:underline;text-underline-offset:4px}
 .footer-contact a.addr{font-family:var(--body);color:var(--muted);font-size:13px;max-width:28ch}
@@ -346,7 +364,8 @@ p{text-wrap:pretty}
 /* boton de inscripcion siempre a mano en movil: aparece al dejar atras el hero, se va al llegar al formulario */
 .sticky-cta{display:none}
 @media(max-width:920px){
-  .sticky-cta{display:flex;justify-content:center;position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:120;font-size:14px;padding:15px 20px;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateY(calc(100% + 30px));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .sticky-cta{display:flex;gap:10px;position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:120;transform:translateY(calc(100% + 30px));transition:transform .35s cubic-bezier(.7,0,.3,1)}
+  .sticky-cta .btn{flex:1;justify-content:center;font-size:14px;padding:15px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
   .sticky-cta.show{transform:translateY(0)}
   .nav-links,.nav .nav-cta{display:none}
   .hamburger{display:flex}
@@ -392,10 +411,18 @@ p{text-wrap:pretty}
 }
 </style>
 <script type="application/ld+json">
+[{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Fly & Grow Sabadell",
+  "alternateName": ["Fly and Grow Sabadell", "Fly & Grow", "Fly and Grow", "flyandgrow.es"],
+  "url": "https://flyandgrow.es/"
+},
 {
   "@context": "https://schema.org",
   "@type": "Event",
-  "name": "Fly & Grow Sabadell",
+  "name": "Fly & Grow Sabadell 2027",
+  "alternateName": "Fly and Grow Sabadell",
   "description": "2º Congreso Aeronáutico Universitario, organizado por estudiantes del Grau en Gestió Aeronàutica de la UAB (Campus Sabadell).",
   "startDate": "2027-05-05T15:00:00+02:00",
   "endDate": "2027-05-05T20:30:00+02:00",
@@ -416,13 +443,14 @@ p{text-wrap:pretty}
     }
   },
   "image": "https://flyandgrow.es/assets/og-2027.png",
+  "performer": { "@type": "Organization", "name": "Fly & Grow Sabadell", "url": "https://flyandgrow.es" },
   "organizer": {
     "@type": "Organization",
     "name": "Fly & Grow Sabadell",
     "url": "https://flyandgrow.es",
     "sameAs": ["https://www.instagram.com/flyandgrow.sabadell/", "https://www.linkedin.com/company/fly-and-grow"]
   }
-}
+}]
 </script>
 </head>
 <body>
@@ -462,9 +490,10 @@ p{text-wrap:pretty}
       <a href="#sobre">Sobre</a>
       <a href="#programa">Programa</a>
       <a href="empresas/">Empresas</a>
-      <a href="#speed">Entrevistas Express</a>
+      <a href="#speed">Entrevistas</a>
       <a href="ca/" lang="ca" hreflang="ca" class="nav-lang">Català</a>
       <a href="#inscripcion" class="nav-cta">Inscríbete gratis</a>
+      <a href="/entrevistas/" class="nav-cta nav-ee ee-cta">Apúntate a las entrevistas</a>
     </div>
     <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
       <span></span><span></span><span></span>
@@ -477,6 +506,7 @@ p{text-wrap:pretty}
   <a href="#programa">Programa</a>
   <a href="empresas/">Empresas</a>
   <a href="#speed">Entrevistas Express</a>
+  <a href="/entrevistas/" class="btn btn-ee ee-cta">Apúntate a las entrevistas</a>
   <a href="#inscripcion" class="btn btn-fill">Inscríbete gratis</a>
   <a href="ca/" lang="ca" hreflang="ca" class="menu-lang">Català</a>
 </div>
@@ -489,9 +519,9 @@ p{text-wrap:pretty}
     <div class="scope-sweep"></div>
   </div>
   <div class="hero-content">
-    <h1 class="flapboard" aria-label="Fly and Grow Sabadell">
-      <span class="flap-line" id="flapLine1" aria-hidden="true"></span>
-      <span class="flap-line" id="flapLine2" aria-hidden="true"></span>
+    <h1 class="flapboard"><span class="vh">Fly and Grow Sabadell</span>
+      <span class="flap-line" id="flapLine1" aria-hidden="true">FLY &amp; GROW</span>
+      <span class="flap-line" id="flapLine2" aria-hidden="true">SABADELL</span>
     </h1>
     <p class="hero-sub hero-fade">2º Congreso Aeronáutico Universitario de la UAB. Empresas del sector, charlas y Entrevistas Express, gratis para estudiantes de cualquier grado.</p>
     <div class="boardingstrip hero-fade">
@@ -499,6 +529,11 @@ p{text-wrap:pretty}
       <div><span class="lbl">Hora</span><span class="val">15:00</span></div>
       <div><span class="lbl">Lugar</span><span class="val">Campus Sabadell</span></div>
     </div>
+    <div class="hero-ctas hero-fade">
+      <a href="/entrevistas/" class="btn btn-ee ee-cta">Apúntate a las entrevistas</a>
+      <a href="#inscripcion" class="btn btn-fill">Inscríbete gratis</a>
+    </div>
+    <p class="hero-nota hero-fade ee-cta">Entrevistas con empresas, con correo UAB y perfil hasta el 25 de abril. <a href="#speed">Cómo funcionan</a></p>
     <div class="countdown hero-fade" id="countdown">
       <div class="countdown-box"><div class="countdown-num" id="cd-days">000</div><div class="countdown-label">Días</div></div>
       <div class="countdown-box"><div class="countdown-num" id="cd-hours">00</div><div class="countdown-label">Horas</div></div>
@@ -506,14 +541,11 @@ p{text-wrap:pretty}
       <div class="countdown-box"><div class="countdown-num" id="cd-secs">00</div><div class="countdown-label">Seg</div></div>
     </div>
     <p class="countdown-over hero-fade" id="countdownOver" hidden>El congreso es hoy. Te esperamos en el Campus Sabadell.</p>
-    <div class="hero-ctas hero-fade">
-      <a href="#inscripcion" class="btn btn-fill">Inscríbete gratis</a>
-      <a href="#programa" class="btn btn-outline">Ver programa</a>
-    </div>
     <p class="insc-count hero-fade" data-tpl="Ya hay {n} estudiantes inscritos." hidden></p>
   </div>
 </header>
 
+<main>
 <section class="sobre section-pad" id="sobre">
   <div class="container sobre-grid">
     <div class="sobre-text">
@@ -529,6 +561,45 @@ p{text-wrap:pretty}
   </div>
 </section>
 
+<section class="speed section-pad" id="speed">
+  <div class="container">
+    <div class="speed-copy">
+        <h2>Entrevistas Express</h2>
+        <p>Entrevistas de 5 a 10 minutos con empresas del sector el mismo día del congreso. Sube tu CV, elige empresas y espera a que te elijan. <b>Sin perfil no hay entrevista.</b></p>
+        <ul class="speed-list">
+          <li><span class="num">1</span><span><b>Crea tu perfil</b> con tu correo UAB, tu curso y tu CV antes del 25 de abril.</span></li>
+          <li><span class="num">2</span><span><b>Elige empresas</b> hasta el 3 de mayo. Solo verán tu CV las que elijas.</span></li>
+          <li><span class="num">3</span><span><b>Entrevista</b> el día del congreso, en formato rotativo.</span></li>
+        </ul>
+    </div>
+    <div class="pass">
+      <div class="pass-main">
+        <div class="pass-band"><span>Tarjeta de embarque</span><b>FG 2027</b></div>
+        <div class="pass-close" id="eeClose" data-left="Quedan {n} días para el cierre" data-one="Queda 1 día" data-today="Último día" data-closed="Embarque cerrado">
+          <div><span class="lbl">Cierre de embarque</span><b>25 ABR 2027</b></div>
+          <div class="pass-days"><div class="countdown-num" id="eeDays" aria-hidden="true"></div><span class="pass-days-lbl" id="eeLeft">Hasta el 25 de abril</span></div>
+        </div>
+        <div class="pass-route">
+          <div><span class="lbl">Origen</span><span class="code">Aula</span></div>
+          <svg viewBox="0 0 220 24" aria-hidden="true"><path d="M0 11.4h150v1.2H0z" opacity=".35"/><path transform="translate(220 0) scale(-1 1)" d="M2 12l20-4 8-7 4 1-3 7 12 1 6-3 3 1-4 5 4 5-3 1-6-3-12 1 3 7-4 1-8-7-20-4z"/></svg>
+          <div><span class="lbl">Destino</span><span class="code">Futuro</span></div>
+        </div>
+        <div class="pass-fields">
+          <div><span class="lbl">Pasajero</span><b>Estudiante UAB</b></div>
+          <div><span class="lbl">Equipaje</span><b>Tu CV</b></div>
+          <div><span class="lbl">Fecha</span><b>05 May 2027</b></div>
+          <div><span class="lbl">Duración</span><b>5-10 min</b></div>
+        </div>
+      </div>
+      <div class="pass-stub">
+        <div class="pass-gate" id="eeGate" data-closed="Cerrado"><span class="lbl">Embarque</span><b>Abierto</b></div>
+        <a href="/entrevistas/" class="btn btn-ee pass-cta">Apúntate a las entrevistas</a>
+      </div>
+    </div>
+    <p class="pass-fine">Sujeta a un mínimo de preinscripciones y a las plazas que ofrezca cada empresa.</p>
+  </div>
+</section>
+
 <section class="section-pad" id="galeria" style="padding-bottom:30px">
   <div class="container">
     <div class="galeria-head">
@@ -537,7 +608,7 @@ p{text-wrap:pretty}
     </div>
     <div class="galeria">
       <figure class="g1"><img src="assets/fotos/equipo-800.webp" srcset="assets/fotos/equipo-800.webp 800w, assets/fotos/equipo-1600.webp 1600w" sizes="(max-width:640px) 100vw, 680px" width="800" height="525" alt="Equipo organizador de Fly & Grow Sabadell con las camisetas del congreso en el hall" loading="lazy" decoding="async"><figcaption>Equipo organizador</figcaption></figure>
-      <figure class="g2"><img src="assets/fotos/ponencia-800.webp" srcset="assets/fotos/ponencia-800.webp 800w, assets/fotos/ponencia-1600.webp 1600w" sizes="(max-width:640px) 50vw, 400px" width="800" height="450" alt="Ponencia de Aena ante el aula llena de estudiantes" loading="lazy" decoding="async"><figcaption>Ponencia de Aena</figcaption></figure>
+      <figure class="g2"><img src="assets/fotos/aula-800.webp" srcset="assets/fotos/aula-800.webp 800w, assets/fotos/aula-1600.webp 1600w" sizes="(max-width:640px) 50vw, 400px" width="800" height="450" alt="Aula llena durante la ponencia de Aena" loading="lazy" decoding="async"><figcaption>Ponencia de Aena</figcaption></figure>
       <figure class="g3"><img src="assets/fotos/mesa-redonda-800.webp" srcset="assets/fotos/mesa-redonda-800.webp 800w, assets/fotos/mesa-redonda-1600.webp 1600w" sizes="(max-width:640px) 50vw, 400px" width="800" height="450" alt="Mesa redonda con exalumnos del grado en el escenario" loading="lazy" decoding="async"><figcaption>Mesa redonda con exalumnos</figcaption></figure>
       <figure class="g4"><img src="assets/fotos/stands-800.webp" srcset="assets/fotos/stands-800.webp 800w, assets/fotos/stands-1600.webp 1600w" sizes="(max-width:640px) 50vw, 400px" width="800" height="600" alt="Estudiantes y empresas en los stands del hall" loading="lazy" decoding="async"><figcaption>Stands en el hall</figcaption></figure>
       <figure class="g5"><img src="assets/fotos/simulador-800.webp" srcset="assets/fotos/simulador-800.webp 800w, assets/fotos/simulador-1600.webp 1600w" sizes="(max-width:640px) 50vw, 400px" width="800" height="450" alt="Estudiantes probando un simulador de vuelo con joystick" loading="lazy" decoding="async"><figcaption>Simuladores de vuelo</figcaption></figure>
@@ -612,45 +683,6 @@ p{text-wrap:pretty}
   </div>
 </section>
 
-<section class="speed section-pad" id="speed">
-  <div class="container">
-    <div class="speed-copy">
-        <h2>Entrevistas Express</h2>
-        <p>Entrevistas de 5 a 10 minutos con empresas del sector el mismo día del congreso. Sube tu CV, elige empresas y espera a que te elijan. <b>Sin perfil no hay entrevista.</b></p>
-        <ul class="speed-list">
-          <li><span class="num">1</span><span><b>Crea tu perfil</b> con tu correo UAB, tu curso y tu CV antes del 25 de abril.</span></li>
-          <li><span class="num">2</span><span><b>Elige empresas</b> hasta el 3 de mayo. Solo verán tu CV las que elijas.</span></li>
-          <li><span class="num">3</span><span><b>Entrevista</b> el día del congreso, en formato rotativo.</span></li>
-        </ul>
-    </div>
-    <div class="pass">
-      <div class="pass-main">
-        <div class="pass-band"><span>Tarjeta de embarque</span><b>FG 2027</b></div>
-        <div class="pass-close" id="eeClose" data-left="Quedan {n} días para el cierre" data-one="Queda 1 día" data-today="Último día" data-closed="Embarque cerrado">
-          <div><span class="lbl">Cierre de embarque</span><b>25 ABR 2027</b></div>
-          <div class="pass-days"><div class="countdown-num" id="eeDays" aria-hidden="true"></div><span class="pass-days-lbl" id="eeLeft">Hasta el 25 de abril</span></div>
-        </div>
-        <div class="pass-route">
-          <div><span class="lbl">Origen</span><span class="code">Aula</span></div>
-          <svg viewBox="0 0 220 24" aria-hidden="true"><path d="M0 11.4h150v1.2H0z" opacity=".35"/><path transform="translate(220 0) scale(-1 1)" d="M2 12l20-4 8-7 4 1-3 7 12 1 6-3 3 1-4 5 4 5-3 1-6-3-12 1 3 7-4 1-8-7-20-4z"/></svg>
-          <div><span class="lbl">Destino</span><span class="code">Futuro</span></div>
-        </div>
-        <div class="pass-fields">
-          <div><span class="lbl">Pasajero</span><b>Estudiante UAB</b></div>
-          <div><span class="lbl">Equipaje</span><b>Tu CV</b></div>
-          <div><span class="lbl">Fecha</span><b>05 May 2027</b></div>
-          <div><span class="lbl">Duración</span><b>5-10 min</b></div>
-        </div>
-      </div>
-      <div class="pass-stub">
-        <div class="pass-gate" id="eeGate" data-closed="Cerrado"><span class="lbl">Embarque</span><b>Abierto</b></div>
-        <a href="/entrevistas/" class="btn pass-cta" target="_blank" rel="noopener">Crear mi perfil</a>
-      </div>
-    </div>
-    <p class="pass-fine">Sujeta a un mínimo de preinscripciones y a las plazas que ofrezca cada empresa.</p>
-  </div>
-</section>
-
 <section class="section-pad" id="faq">
   <div class="container">
     <h2>Preguntas frecuentes</h2>
@@ -707,29 +739,29 @@ p{text-wrap:pretty}
           <div class="field">
             <label for="uni">Universidad / Grado</label>
             <input type="text" id="uni" name="uni" required maxlength="160" list="unis" placeholder="Ej: UAB, Gestió Aeronàutica">
-            <datalist id="unis"><option value="UAB, Gestió Aeronàutica"><option value="UAB, Enginyeria Informàtica"><option value="UAB, Enginyeria de Dades"><option value="UAB, Enginyeria Química"><option value="UAB, Enginyeria de Telecomunicació"></datalist>
+            <datalist id="unis"><option value="UAB, Gestió Aeronàutica"></option><option value="UAB, Enginyeria Informàtica"></option><option value="UAB, Enginyeria de Dades"></option><option value="UAB, Enginyeria Química"></option><option value="UAB, Enginyeria de Telecomunicació"></option></datalist>
           </div>
-          <div class="field checkbox-row">
+          <div class="field checkbox-row destacada">
             <input type="checkbox" id="speedcheck" name="speedcheck" aria-describedby="speedhint">
             <label for="speedcheck">Quiero hacer Entrevistas Express</label>
           </div>
           <p class="field-hint" id="speedhint">Requiere correo UAB y preinscripción antes del 25 de abril. En el correo de confirmación encontrarás cómo crear tu perfil de candidato, necesario para optar a las entrevistas.</p>
           <p class="form-error" id="formError" role="alert" hidden></p>
           <button type="submit" class="btn btn-fill form-submit">Confirmar inscripción</button>
-          <p class="form-note">Sin compromiso. Tus datos solo se utilizan para gestionar tu inscripción (<a href="privacidad/">política de privacidad</a>).</p>
+          <p class="form-note">La organización de Fly &amp; Grow Sabadell usa tus datos para gestionar tu inscripción y enviarte la confirmación, un recordatorio y una encuesta. En el congreso se hacen fotos y vídeos. Puedes pedir verlos, corregirlos o borrarlos en contacto@flyandgrow.es. <a href="privacidad/">Política de privacidad</a>.</p>
         </form>
         <div class="success-state" id="successState">
           <div class="success-icon">✓</div>
           <h3 id="successTitle" tabindex="-1">Inscripción confirmada</h3>
-          <p>Tu plaza para el 5 de mayo de 2027 a las 15:00 en el Campus Sabadell está confirmada. Hemos enviado la confirmación a <b id="successEmail"></b>. Si no la recibes en unos minutos, revisa la carpeta de correo no deseado.</p>
-          <p class="success-speed" id="successSpeed" hidden><b>Último paso para las Entrevistas Express:</b> <a href="/entrevistas/" target="_blank" rel="noopener">crea tu perfil de candidato</a> con tu correo UAB antes del 25 de abril. Lo revisamos y después eliges empresas.</p>
+          <p>Tu plaza para el 5 de mayo de 2027 a las 15:00 en el Campus Sabadell está confirmada. <span id="okAhora">Hemos enviado la confirmación a <b id="successEmail"></b>. Si no la recibes en unos minutos, revisa la carpeta de correo no deseado.</span><span id="okLuego" hidden>Hoy se han inscrito muchas personas: el correo de confirmación te llegará mañana.</span></p>
+          <div class="success-speed" id="successSpeed" hidden><p><b>Te falta el perfil para las Entrevistas Express.</b> Con tu correo UAB, antes del 25 de abril. Lo revisamos y después eliges empresas.</p><a href="/entrevistas/" class="btn btn-ee" target="_blank" rel="noopener">Crear mi perfil</a></div>
           <div class="success-cals">
             <a class="btn btn-outline" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Fly%20%26%20Grow%20Sabadell%202027&amp;dates=20270505T130000Z/20270505T183000Z&amp;ctz=Europe/Madrid&amp;details=2%C2%BA%20Congreso%20Aeron%C3%A1utico%20Universitario%20de%20la%20UAB.%20Una%20tarde%20con%20empresas%20del%20sector%20aeron%C3%A1utico%2C%20ponencias%2C%20mesa%20redonda%20con%20exalumnos%2C%20control%20a%C3%A9reo%20en%20directo%20con%20IVAO%20Espa%C3%B1a%20y%20Entrevistas%20Express.%0A%0APrograma%3A%0A15%3A00%20Apertura%3A%20stands%20y%20ponencias%0A17%3A30%20Charlas%20del%20sector%0A19%3A30%20Networking%20y%20Entrevistas%20Express%0A20%3A30%20Fin%20de%20la%20jornada%0A%0ALugar%3A%20Escola%20d%27Enginyeria%20UAB%2C%20Carrer%20dels%20Emprius%202%2C%2008202%20Sabadell%0AC%C3%B3mo%20llegar%3A%20https%3A//maps.app.goo.gl/AoXZpFzdLGN8G7he6%0A%0ASi%20vas%20a%20las%20Entrevistas%20Express%2C%20trae%20un%20par%20de%20CV%20impresos.%0AM%C3%A1s%20info%3A%20https%3A//flyandgrow.es%0A%0ANos%20vemos%20en%20pista.&amp;location=Escola%20d%27Enginyeria%20UAB%2C%20Carrer%20dels%20Emprius%202%2C%2008202%20Sabadell" target="_blank" rel="noopener">Google Calendar</a>
             <a class="btn btn-outline" href="assets/flyandgrow-2027.ics" download="flyandgrow-2027.ics">Apple Calendar / Outlook</a>
           </div>
           <div class="invite">
             <h4 class="invite-title">Invita a tus compañeros</h4>
-            <p>Si se inscriben tres personas con tu enlace personal, participarás en el sorteo de premios de Fly &amp; Grow Sabadell.</p>
+            <p>Si se inscriben tres personas con tu enlace personal, participarás en el sorteo de premios de Fly &amp; Grow Sabadell. <a href="bases-sorteo/" target="_blank" style="border-bottom:1px solid currentColor">Bases del sorteo</a></p>
             <div class="invite-link"><span id="successRef">flyandgrow.es</span><button type="button" id="copyRef" data-ok="Copiado">Copiar</button></div>
             <a class="btn invite-wa" id="shareWa" data-wa="Me he inscrito en Fly & Grow Sabadell, el congreso aeronáutico universitario de la UAB: miércoles 5 de mayo, 15:00, Campus Sabadell. La entrada es gratuita: {url}" href="https://wa.me/?text=Me%20he%20inscrito%20en%20Fly%20%26%20Grow%20Sabadell%2C%20el%20congreso%20aeron%C3%A1utico%20universitario%20de%20la%20UAB%3A%20mi%C3%A9rcoles%205%20de%20mayo%2C%2015%3A00%2C%20Campus%20Sabadell.%20La%20entrada%20es%20gratuita%3A%20https%3A//flyandgrow.es" target="_blank" rel="noopener">Compartir por WhatsApp</a>
           </div>
@@ -738,6 +770,8 @@ p{text-wrap:pretty}
     </div>
   </div>
 </section>
+
+</main>
 
 <footer class="footer">
   <div class="container">
@@ -749,18 +783,25 @@ p{text-wrap:pretty}
         </a>
         <p class="footer-tag">Grau en Gestió Aeronàutica, Escola d'Enginyeria, UAB Campus Sabadell</p>
       </div>
+      <nav class="footer-nav" aria-label="Páginas">
+        <a href="entrevistas-express/">Entrevistas Express</a>
+        <a href="programa/">Programa</a>
+        <a href="empresas/">Para empresas</a>
+        <a href="como-llegar/">Cómo llegar</a>
+        <a href="edicion-2026/">Edición 2026</a>
+      </nav>
       <div class="footer-contact">
-        <a href="mailto:flyandgrow.sabadell@gmail.com">flyandgrow.sabadell@gmail.com</a>
+        <a href="mailto:contacto@flyandgrow.es">contacto@flyandgrow.es</a>
         <a href="https://www.instagram.com/flyandgrow.sabadell/" target="_blank" rel="noopener">@flyandgrow.sabadell</a>
         <a href="https://www.linkedin.com/company/fly-and-grow" target="_blank" rel="noopener">LinkedIn</a>
         <a class="addr" href="https://maps.app.goo.gl/AoXZpFzdLGN8G7he6" target="_blank" rel="noopener">Carrer dels Emprius, 2, 08202 Sabadell, Barcelona</a>
       </div>
     </div>
-    <div class="footer-bottom">© 2026 Fly & Grow Sabadell. Grau en Gestió Aeronàutica, UAB Campus Sabadell. <a href="privacidad/" style="color:inherit;border-bottom:1px solid currentColor">Política de privacidad</a>. Web: <a href="https://guillermocort.es" target="_blank" rel="noopener" style="color:inherit;border-bottom:1px solid currentColor">Guillermo Cortés</a></div>
+    <div class="footer-bottom">© 2026 Fly & Grow Sabadell. Grau en Gestió Aeronàutica, UAB Campus Sabadell. <a href="aviso-legal/" style="color:inherit;border-bottom:1px solid currentColor">Aviso legal</a>. <a href="privacidad/" style="color:inherit;border-bottom:1px solid currentColor">Política de privacidad</a>. <a href="bases-sorteo/" style="color:inherit;border-bottom:1px solid currentColor">Bases del sorteo</a>. <a href="accesibilidad/" style="color:inherit;border-bottom:1px solid currentColor">Accesibilidad</a>. Web: <a href="https://guillermocort.es" target="_blank" rel="noopener" style="color:inherit;border-bottom:1px solid currentColor">Guillermo Cortés</a></div>
   </div>
 </footer>
 
-<a href="#inscripcion" class="btn btn-fill sticky-cta" id="stickyCta">Inscríbete gratis</a>
+<nav class="sticky-cta" id="stickyCta" aria-label="Accesos rápidos"><a href="/entrevistas/" class="btn btn-ee ee-cta">Entrevistas</a><a href="#inscripcion" class="btn btn-fill">Inscríbete gratis</a></nav>
 
 <script>
 // si el usuario pide menos movimiento, ni flap ni giros de digitos
@@ -956,6 +997,7 @@ track.innerHTML += track.innerHTML;
     left.textContent = box.dataset.closed;
     box.closest('.pass').classList.add('closed');
     document.querySelector('#eeGate b').textContent = document.getElementById('eeGate').dataset.closed;
+    document.querySelectorAll('.ee-cta,.pass-cta').forEach((el) => { el.hidden = true; });
     document.querySelector('.checkbox-row').hidden = true;
     document.getElementById('speedhint').hidden = true;
     document.querySelector('.pass-fine').hidden = true;
@@ -1022,6 +1064,8 @@ regForm.addEventListener('submit', async (e) => {
       document.getElementById('successRef').textContent = url;
     }
     document.getElementById('successSpeed').hidden = !data.speedcheck;
+    document.getElementById('okAhora').hidden = resp.correo === false;
+    document.getElementById('okLuego').hidden = resp.correo !== false;
     formCard.classList.add('submitted');
     successState.classList.add('show');
     document.getElementById('successTitle').focus({ preventScroll: true });
@@ -1029,7 +1073,7 @@ regForm.addEventListener('submit', async (e) => {
   } catch (err) {
     formError.innerHTML = err.message === 'invalid'
       ? 'Revisa el nombre y el email: alguno no es válido o es demasiado largo.'
-      : 'No se ha podido enviar la inscripción. Vuelve a intentarlo en unos minutos o escríbenos a <a href="mailto:flyandgrow.sabadell@gmail.com">flyandgrow.sabadell@gmail.com</a>.';
+      : 'No se ha podido enviar la inscripción. Vuelve a intentarlo en unos minutos o escríbenos a <a href="mailto:contacto@flyandgrow.es">contacto@flyandgrow.es</a>.';
     formError.hidden = false;
     formSubmitBtn.disabled = false;
     formSubmitBtn.textContent = 'Confirmar inscripción';

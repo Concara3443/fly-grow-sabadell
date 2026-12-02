@@ -1,11 +1,12 @@
 // Tarea diaria (systemd timer flyandgrow-recordatorios):
-//  1. reenvia los avisos al equipo que quedaron en cola porque Resend fallo
+//  1. reenvia los correos que quedaron en cola (Resend fallo o se lleno el cupo del dia)
 //  2. borra los perfiles de Entrevistas Express caducados (y todos al llegar la fecha de borrado)
 //  3. si hoy toca, manda recordatorio / encuesta a todos los inscritos (una sola vez por persona y tipo)
 // Uso: node recordatorios.js            -> tarea normal
 //      node recordatorios.js --dry-run  -> dice que haria, sin mandar nada
 const store = require('./store');
 const entrevistas = require('./entrevistas');
+const { aviso } = require('./avisos');
 const { recordatorio, avisoEmpresasEntrevistas } = require('./emails');
 const { sendWithRetry } = require('./mailer');
 
@@ -17,43 +18,47 @@ const DRY = process.argv.includes('--dry-run');
 // (cada destinatario cuenta) y hay que dejar sitio a las inscripciones y avisos del propio dia.
 // Quien no lo recibe un dia, lo recibe al siguiente dentro de la ventana.
 const CAMPANAS = [
-  // solo a quien marco Entrevistas Express: la preinscripcion cierra el 25 de abril
+  // solo a quien marco Entrevistas Express y aun no tiene el perfil completo: cierra el 25 de abril
   { tipo: 'cierre', desde: '2027-04-21', hasta: '2027-04-23', soloEntrevistas: true },
-  { tipo: 'semana', desde: '2027-04-26', hasta: '2027-04-28' },
-  { tipo: 'dia', desde: '2027-05-02', hasta: '2027-05-04' },
+  { tipo: 'dia', desde: '2027-05-01', hasta: '2027-05-04' },
   { tipo: 'encuesta', desde: '2027-05-06', hasta: '2027-05-09' },
 ];
 // Nota: tope fijo por ejecucion, no mide lo ya gastado hoy; con plan Pro de Resend subir MAX_POR_DIA
-const MAX_POR_DIA = Number(process.env.MAX_POR_DIA || 80);
+const MAX_POR_DIA = Number(process.env.MAX_POR_DIA || 70);
 
 const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// correos que no salieron (avisos al equipo y confirmaciones): se reintentan hasta 7 dias. Un 4xx no se arregla solo
 async function reintentarAvisos() {
   const pendientes = store.readAll('avisos-pendientes');
-  if (!pendientes.length) return;
-  const siguen = [];
-  for (const p of pendientes) {
-    if (DRY) { siguen.push(p); continue; }
+  if (!pendientes.length || DRY) return;
+  const fuera = new Set();
+  for (const p of pendientes.slice(0, MAX_POR_DIA)) {
     try {
       await sendWithRetry(p.payload);
-      console.log('aviso reenviado:', p.payload.subject);
+      fuera.add(p.fecha);
     } catch (err) {
-      siguen.push({ ...p, error: err.message });
-      console.error('aviso sigue sin salir:', p.payload.subject, err.message);
+      console.error('sigue sin salir:', p.payload.subject, err.message);
+      const perdido = (err.status >= 400 && err.status < 500 && err.status !== 429) || Date.now() - Date.parse(p.fecha) > 7 * 86400000;
+      if (perdido) { fuera.add(p.fecha); await aviso('sistema', 'Correo que no ha podido salir', `${p.payload.subject}, para ${p.payload.to}`); }
     }
+    await pausa(600);
   }
-  console.log(`avisos pendientes: ${pendientes.length} -> ${siguen.length}`);
-  if (!DRY) store.rewrite('avisos-pendientes', siguen);
+  // se vuelve a leer: puede haber entrado alguno mientras tanto
+  store.rewrite('avisos-pendientes', store.readAll('avisos-pendientes').filter((p) => !fuera.has(p.fecha)));
+  console.log(`correos pendientes: ${pendientes.length}, resueltos ${fuera.size}`);
 }
 
 async function campana(tipo, soloEntrevistas) {
   const yaEnviados = new Set(store.readAll('enviados').filter((e) => e.tipo === tipo).map((e) => e.email.toLowerCase()));
   const faltan = store.inscritos().filter((r) => !yaEnviados.has(r.email.toLowerCase()) && (!soloEntrevistas || r.speedcheck));
-  const destino = faltan.slice(0, MAX_POR_DIA);
-  console.log(`${tipo}: ${faltan.length} por enviar (${yaEnviados.size} ya enviados); hoy salen ${destino.length}`);
-  if (faltan.length > MAX_POR_DIA && hoy() === CAMPANAS.find((c) => c.tipo === tipo).hasta) {
-    console.error(`${tipo}: ultimo dia de la ventana y quedan ${faltan.length - MAX_POR_DIA} sin enviar: subir MAX_POR_DIA (plan Pro de Resend)`);
+  const listos = soloEntrevistas ? await entrevistas.conPerfil() : new Set();
+  const quedan = faltan.filter((r) => !listos.has(r.email.toLowerCase()));
+  const destino = quedan.slice(0, MAX_POR_DIA);
+  console.log(`${tipo}: ${quedan.length} por enviar (${yaEnviados.size} ya enviados); hoy salen ${destino.length}`);
+  if (quedan.length > MAX_POR_DIA && hoy() === CAMPANAS.find((c) => c.tipo === tipo).hasta) {
+    console.error(`${tipo}: ultimo dia de la ventana y quedan ${quedan.length - MAX_POR_DIA} sin enviar: ampliar la ventana`);
   }
   for (const r of destino) {
     if (DRY) continue;
@@ -102,6 +107,7 @@ async function avisoEmpresas() {
       console.log('entrevistas: perfiles borrados:', await entrevistas.purgar());
     } catch (err) {
       console.error('entrevistas: no se ha podido borrar lo caducado:', err.message);
+      await aviso('sistema', 'Fallo en la tarea diaria', err.message);
       process.exitCode = 1; // que el servicio salga en rojo, pero los recordatorios se mandan igual
     }
   }

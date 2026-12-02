@@ -32,7 +32,9 @@ function inscritos() {
 
 // reescribe un fichero entero (para vaciar la cola de avisos ya reenviados)
 function rewrite(name, rows) {
-  fs.writeFileSync(file(name), rows.map((r) => JSON.stringify(r) + '\n').join(''), { mode: 0o600 });
+  // a un temporal y renombrar: un corte a medias no deja el fichero roto
+  fs.writeFileSync(`${file(name)}.tmp`, rows.map((r) => JSON.stringify(r) + '\n').join(''), { mode: 0o600 });
+  fs.renameSync(`${file(name)}.tmp`, file(name));
 }
 
 // derecho de supresion: quita a una persona de las inscripciones y de los correos ya enviados
@@ -44,6 +46,9 @@ function borrarInscrito(email) {
     const quedan = filas.filter((r) => r.email.trim().toLowerCase() !== k);
     if (quedan.length !== filas.length) { n += filas.length - quedan.length; rewrite(f, quedan); }
   }
+  const cola = readAll('avisos-pendientes');
+  const sigue = cola.filter((p) => String(p.payload?.to).trim().toLowerCase() !== k);
+  if (sigue.length !== cola.length) rewrite('avisos-pendientes', sigue);
   return n;
 }
 
