@@ -100,6 +100,21 @@ async function avisoEmpresas() {
   }
 }
 
+// el dia siguiente a que acabe el plazo de elegir, si nadie lo ha hecho, el horario se genera y se publica solo
+// y se avisa al equipo para que lo revise. Antes de la campana 'dia' de la misma ejecucion, asi el recordatorio lleva las horas
+async function horarioSolo() {
+  const ed = await entrevistas.edicionActiva();
+  if (!ed || hoy() <= ed.elegir || hoy() > ed.fecha || ed.horario) return;
+  const [{ n }] = await entrevistas.q('SELECT COUNT(*) AS n FROM turnos t JOIN empresas e ON e.id = t.empresa_id WHERE e.edicion_id = ?', [ed.id]);
+  if (Number(n)) return; // ya hay horario hecho a mano: no se toca
+  if (DRY) return console.log('horario: se generaria hoy');
+  const r = await require('./evento').generarHorario(ed);
+  if (!r.puestas) return;
+  await entrevistas.q('UPDATE ediciones SET horario = 1 WHERE id = ?', [ed.id]);
+  console.log('horario generado y publicado:', r);
+  await aviso('sistema', 'Horario generado: revísalo', `${r.puestas} entrevistas con hora${r.fuera ? ` y ${r.fuera} sin hueco` : ''}. Ya lo ven estudiantes y empresas. Panel del equipo, Horario.`);
+}
+
 (async () => {
   await reintentarAvisos();
   if (!DRY) {
@@ -112,6 +127,7 @@ async function avisoEmpresas() {
     }
   }
   try { await avisoEmpresas(); } catch (err) { console.error('empresas:', err.message); process.exitCode = 1; }
+  try { await horarioSolo(); } catch (err) { console.error('horario:', err.message); await aviso('sistema', 'No se ha podido generar el horario', err.message); process.exitCode = 1; }
   const c = CAMPANAS.find((x) => hoy() >= x.desde && hoy() <= x.hasta);
   if (c) await campana(c.tipo, c.soloEntrevistas);
   else console.log(`hoy (${hoy()}) no toca ningun recordatorio`);

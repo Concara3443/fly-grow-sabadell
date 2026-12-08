@@ -66,7 +66,7 @@ function layout({ lang: l, preheader, photo, photoAlt, title, content, footer, p
     </td></tr>
     <tr><td style="padding:22px 28px 28px;border-top:1px solid ${C.line};font-family:${BODY};font-size:12.5px;line-height:1.6;color:${C.soft}">
       ${footer}<br>
-      Escola d'Enginyeria UAB, Carrer dels Emprius 2, 08202 Sabadell<br>
+      <a href="${MAPS}" style="color:${C.soft}">Escola d'Enginyeria UAB, Carrer dels Emprius 2, 08202 Sabadell</a><br>
       <a href="${INSTAGRAM}" style="color:${C.soft}">Instagram</a>&nbsp;&nbsp;&nbsp;<a href="${LINKEDIN}" style="color:${C.soft}">LinkedIn</a>&nbsp;&nbsp;&nbsp;<a href="${home(l)}privacidad/" style="color:${C.soft}">${privacy}</a>
     </td></tr>
   </table>
@@ -229,7 +229,7 @@ function confirmacion({ nombre, speedcheck, lang: lg, codigo, perfil, entrada })
       <p style="margin:16px 0 0">${button(`${home(l)}#programa`, s.progBtn)}&nbsp; ${outline(MAPS, s.mapBtn)}</p>
       ${invite}
       <p style="margin:26px 0 0">${t.bye}<br>${s.sign}</p>`;
-  const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo.jpg', photoAlt: s.photoAlt, title: t.title, content, footer: s.footer, privacy: s.privacy });
+  const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo-b.jpg', photoAlt: s.photoAlt, title: t.title, content, footer: s.footer, privacy: s.privacy });
   const text = [
     s.hello(firstName(nombre)), t.intro, `${t.date}\n${s.where}`,
     speedcheck ? `${s.speedTitle}: ${s.speedText}\n${perfil || `${URLS.estudiantes}${l === 'ca' ? '?l=ca' : ''}`}` : '',
@@ -272,7 +272,7 @@ function recordatorio({ nombre, speedcheck, lang: lg, tipo, entrada, turnos, cer
   }
   content += `<p style="margin:26px 0 0">${t.bye}<br>${s.sign}</p>`;
   text.push(`${t.bye}\n${s.signText}`);
-  const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo.jpg', photoAlt: s.photoAlt, title: t.title, content, footer: s.footer, privacy: s.privacy });
+  const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo-b.jpg', photoAlt: s.photoAlt, title: t.title, content, footer: s.footer, privacy: s.privacy });
   return { subject: t.subject, html, text: text.join('\n\n') };
 }
 
@@ -292,7 +292,7 @@ function correoEE({ l, subject, title, hola, parrafos, lista = [], url, btn, not
       <p style="margin:6px 0 10px">${button(url, btn, C.green, '#ffffff')}</p>
       ${nota ? `<p style="margin:0;font-size:14px;color:${C.soft}">${escapeHtml(nota)}</p>` : ''}
       <p style="margin:26px 0 0">${s.sign}</p>`;
-  const html = layout({ lang: l, preheader: parrafos[0], photo: 'equipo.jpg', photoAlt: s.photoAlt, title, content, footer: PIE[l][pie], privacy: s.privacy });
+  const html = layout({ lang: l, preheader: parrafos[0], photo: 'equipo-b.jpg', photoAlt: s.photoAlt, title, content, footer: PIE[l][pie], privacy: s.privacy });
   return { subject, html, text: [hola, ...parrafos, lista.map((x) => `- ${x}`).join('\n'), url, nota, s.signText].filter(Boolean).join('\n\n') };
 }
 
@@ -363,7 +363,7 @@ function informeEmpresa({ empresa, edicion, url, lang: lg }) {
   }) });
 }
 // correo escrito desde el panel con el diseño del congreso. cuerpo es HTML
-const correoManual = ({ titulo, cuerpo }) => layout({ lang: 'es', preheader: titulo, photo: 'equipo.jpg', photoAlt: S.es.photoAlt, title: escapeHtml(titulo), content: cuerpo, footer: 'Puedes responder a este mensaje.', privacy: S.es.privacy });
+const correoManual = ({ titulo, cuerpo }) => layout({ lang: 'es', preheader: titulo, photo: 'equipo-b.jpg', photoAlt: S.es.photoAlt, title: escapeHtml(titulo), content: cuerpo, footer: 'Puedes responder a este mensaje.', privacy: S.es.privacy });
 
 // ---------- empresas (tratamiento de usted) ----------
 const E = {
@@ -411,7 +411,7 @@ function empresaCopia({ empresa, contacto, paquete, lang: lg }) {
       <p style="margin:22px 0 14px">${t.next}</p>
       <p style="margin:0">${button(`${home(l)}empresas/#paquetes`, t.btn)}</p>
       <p style="margin:26px 0 0">${t.bye}</p>`;
-  const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo.jpg', photoAlt: t.photoAlt, title: t.title, content, footer: t.footer, privacy: t.privacy });
+  const html = layout({ lang: l, preheader: t.preheader, photo: 'equipo-b.jpg', photoAlt: t.photoAlt, title: t.title, content, footer: t.footer, privacy: t.privacy });
   return { subject: t.subject, html, text: t.text(contacto, empresa, p) };
 }
 

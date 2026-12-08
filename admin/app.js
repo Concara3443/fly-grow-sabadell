@@ -71,7 +71,7 @@ function pintarDetalle() {
   if (!c) { $('det').innerHTML = `<p class="vacio">${ee.candidatos.length ? 'Elige un perfil de la lista.' : ''}</p>`; return; }
   const ok = c.cv_en && c.estado !== 'borrador';
   $('det').innerHTML = `<button type="button" class="b s p volver" data-volver>Volver a la lista</button>` + fichaHtml(c, `<div class="accion fila">
-    ${ok && c.estado !== 'aprobado' ? `<button type="button" class="b v" data-rev="aprobado">Aprobar</button>` : ''}${ok && c.estado !== 'cambios' ? '<button type="button" class="b s" data-rev="cambios">Pedir cambios</button>' : ''}<button type="button" class="b r" data-delc="${c.id}">Eliminar</button></div><p class="gris peq nota">${ok && c.estado !== 'cambios' ? 'Pedir cambios le manda un correo con lo que escribas y deja de verse hasta que lo corrija. ' : ''}Eliminar borra el perfil y el CV, sin avisarle.</p>
+    ${ok && c.estado !== 'aprobado' ? `<button type="button" class="b v" data-rev="aprobado">Aprobar</button>` : ''}${ok && c.estado !== 'cambios' ? '<button type="button" class="b s" data-rev="cambios">Pedir cambios</button>' : ''}${c.cv_en ? `<button type="button" class="b s" data-tapar="${c.id}">Tapar partes del CV</button>` : ''}<button type="button" class="b r" data-delc="${c.id}">Eliminar</button></div><p class="gris peq nota">${ok && c.estado !== 'cambios' ? 'Pedir cambios le manda un correo con lo que escribas y deja de verse hasta que lo corrija. ' : ''}${c.cv_en ? 'Tapar partes del CV borra de verdad lo que marques (por ejemplo el DNI). ' : ''}Eliminar borra el perfil y el CV, sin avisarle.</p>
     ${c.estado === 'cambios' ? `<div class="aviso cambios"><b>Cambios pedidos</b><p>${esc(c.motivo)}</p></div>` : ''}${c.revisado_en ? `<p class="gris peq">Última revisión de ${esc(c.revisado_por || 'la organización')}, ${esc(cuando(c.revisado_en))}</p>` : ''}`)
     + `<dl class="dat"><dt>Congreso</dt><dd>${inscrito(c.email) ? 'Inscrito' : 'No está inscrito'}</dd>${c.li ? '<dt>LinkedIn</dt><dd>Cuenta conectada</dd>' : ''}<dt>Elige</dt><dd>${esc((c.elige || 'Ninguna empresa').replace(/\n/g, ', '))}</dd><dt>Le eligen</dt><dd>${esc((c.elegido || 'Ninguna empresa').replace(/\n/g, ', '))}</dd></dl><div class="cv" id="cajaCv">${c.cv_en ? '' : 'Sin CV'}</div>`;
   if (c.cv_en) verCv($('cajaCv'), () => api('GET', 'entrevistas/cv?id=' + c.id), nombreCv(c));
@@ -109,7 +109,7 @@ function pintarEmp() {
     <div class="c ancho"><label for="x-web">Página web</label><input type="url" id="x-web" name="web" maxlength="200" placeholder="https://" value="${esc(e.web)}" data-prev></div>
     <div class="ancho"><h3 style="margin-bottom:8px">Así la ven los estudiantes</h3><div class="previa" id="previa">${fichaEmpresaHtml(e)}</div></div></div></fieldset>
   <div class="fila">${e.id ? '<span class="gris peq" id="auto-a" role="status">Se guarda solo al cambiar cada campo</span>' : '<button class="b">Añadir empresa</button>'}${e.id ? `<button type="button" class="b r" data-dele="${e.id}">Eliminar</button>` : ''}</div>${e.id ? '<p class="gris peq nota">Eliminar borra la ficha, su selección y sus horas. Si solo no participa, ponla en Descartada.</p>' : '<p class="gris peq nota">Se crea la ficha. No se le envía nada.</p>'}</form>
-  <section style="margin-top:26px;padding-top:20px;border-top:1px solid var(--linea)"><h3>Panel de la empresa</h3><p style="margin:4px 0 12px">${esc(acc)}</p>${e.id && e.estado === 'confirmada' ? `<button type="button" class="b s" data-acc="${e.id}" data-ya="${e.enlace_en ? 1 : ''}">${e.enlace_en ? 'Enviar un acceso nuevo' : 'Enviar acceso por correo'}</button> <button type="button" class="b s" data-abrir="${e.id}">Abrir su panel</button><p class="gris peq" style="margin-top:8px">Enviar acceso le manda un correo con su enlace y corta los anteriores. Si lo pierde, también puede pedirlo en ${enlaceDe('empresas.flyandgrow.es')} con su correo de contacto. Abrir su panel te deja entrar a ti, sin que le llegue nada; todo menos aceptar las condiciones de los CV.</p>` : ''}
+  <section style="margin-top:26px;padding-top:20px;border-top:1px solid var(--linea)"><h3>Panel de la empresa</h3><p style="margin:4px 0 12px">${esc(acc)}</p>${e.id && e.estado === 'confirmada' ? `<button type="button" class="b s" data-acc="${e.id}" data-ya="${e.enlace_en ? 1 : ''}">${e.enlace_en ? 'Enviar un acceso nuevo' : 'Enviar acceso por correo'}</button> <button type="button" class="b s" data-abrir="${e.id}">Abrir su panel</button><p class="gris peq nota" style="margin-top:8px">Enviar acceso le manda un correo con su enlace y corta los anteriores. Si lo pierde, también puede pedirlo en ${enlaceDe('empresas.flyandgrow.es')} con su correo de contacto. Abrir su panel te deja entrar a ti durante 2 horas, sin que le llegue nada, para completar o editar lo que haga falta. Todo menos aceptar las condiciones de los CV.</p>` : ''}
   ${e.id && e.estado === 'confirmada' ? `<h3 class="sec">Preparativos</h3><p class="gris peq">Los rellena la empresa en su panel. Si no lo hace, ábrelo y complétalos tú.</p>${listaPrep(e)}${datosPrep(e)}${e.logo_en ? `<div class="fila" style="margin-top:12px"><a class="b s p" href="/admin/api/entrevistas/logo?id=${e.id}">Descargar logo</a></div>` : ''}` : ''}
   ${e.id && e.estado === 'confirmada' ? `<h3 class="sec">Informe</h3><div class="fila" style="margin-top:8px"><a class="b s p" href="#informe-${e.id}">Ver informe</a>${hoyIso() > ee.edicion.fecha ? `<button type="button" class="b s p" data-inf="${e.id}">Enviar informe por correo</button>` : ''}</div><p class="gris peq" style="margin-top:8px">Resumen de asistencia y entrevistas. ${hoyIso() > ee.edicion.fecha ? 'El correo le avisa de que ya puede verlo en su panel.' : 'La empresa lo verá en su panel desde el día siguiente al congreso, y entonces podrás avisarla por correo.'}</p>` : ''}
   ${pide.length ? `<h3 class="sec">Quiere entrevistar a</h3><ul class="curr">${pide.map((c) => `<li>${esc(c.nombre)}<small>${esc(c.email)}</small></li>`).join('')}</ul>` : ''}</section>`;
@@ -211,11 +211,16 @@ app.addEventListener('change', async (e) => {
   if (k === 'estado' && emp.estado === 'confirmada' && !confirm(`${emp.nombre} dejará de entrar en su panel y de salir en las entrevistas. ¿Continuar?`)) { e.target.value = emp.estado; return; }
   if (k === 'entrevistas' && !v && !confirm(`Los estudiantes dejarán de ver ${emp.nombre} y perderá sus horas. ¿Continuar?`)) { e.target.checked = true; return; }
   if (s) s.textContent = 'Guardando';
+  const antes = { [k]: k === 'entrevistas' ? !!emp.entrevistas : String(emp[k] ?? '') };
+  if (k === 'estado' && v !== 'confirmada' && emp.entrevistas) antes.entrevistas = true;
+  const campo = e.target;
   try {
     await api('PUT', 'entrevistas/empresa', { id, [k]: v });
+    pila.push({ id, antes, nombre: etiqueta(campo), emp: emp.nombre });
     emp[k] = k === 'entrevistas' ? (v ? 1 : 0) : k === 'mesas' ? Number(v) : v;
     if (k === 'estado' && v !== 'confirmada') emp.entrevistas = 0;
-    toast('Guardado'); if (s) s.textContent = 'Guardado';
+    toast(`Guardado: ${etiqueta(campo)}`, false, ['Deshacer', deshacer]); if (s) s.textContent = 'Guardado';
+    campo.classList.add('guardado'); setTimeout(() => campo.classList.remove('guardado'), 1400);
     if (selE === id && vista() === 'empresas') { pintarEmps(); if (['estado', 'entrevistas', 'paquete'].includes(k)) pintarEmp(); else if (k === 'nombre') document.querySelector('#det h2').textContent = v; }
     document.querySelector('.tabs').outerHTML = pestanas(vistas(), vista());
   } catch (err) { toast(err.message || 'No se ha podido guardar.', true); if (selE === id) pintarEmp(); }
@@ -310,6 +315,7 @@ app.addEventListener('click', async (e) => {
   const rev = (estado, motivo) => hacer(async () => { const r = await api('POST', 'entrevistas/revisar', { id: c.id, version: c.version, estado, motivo }); toast(estado === 'aprobado' ? 'Perfil aprobado' : r.enviado ? 'Cambios pedidos por correo' : 'Guardado, pero el correo no ha salido.', estado !== 'aprobado' && !r.enviado); return r; });
   if (x.rev === 'aprobado') { b.disabled = true; const sig = filtrados().find((k) => k.estado === 'pendiente' && k.id !== c.id); if (sig) sel = sig.id; await rev('aprobado'); }
   if (x.rev === 'cambios') dialogo(`<h2>Pedir cambios</h2><div class="c"><label>Qué tiene que corregir ${esc(c.nombre)}<textarea name="motivo" required maxlength="600" style="margin-top:6px"></textarea></label><small>Lo recibirá por correo y puede corregirlo hasta el ${esc(fecha(ee.edicion.elegir))}.</small></div><div class="fila"><button type="button" class="b s" data-cerrar>Cancelar</button><button class="b">Pedir cambios</button></div>`, (f) => rev('cambios', f.motivo));
+  if (x.tapar) taparCv(Number(x.tapar));
   if (x.delc && confirm('¿Eliminar el perfil y el CV? No se puede deshacer.')) { sel = null; hacer(() => api('DELETE', 'entrevistas/candidato?id=' + x.delc), 'Perfil eliminado'); }
   if (x.emp && !puedeSalir()) return;
   if (x.emp) { selE = Number(x.emp); pintarEmps(); pintarEmp(); if (innerWidth < 940) scrollTo(0, 0); }
@@ -330,3 +336,77 @@ const cod = /[?&]c=([a-f0-9]{20})/.exec(location.search);
 if (cod) history.replaceState(null, '', location.pathname + '#entrada');
 addEventListener('hashchange', () => { if (!puedeSalir()) return; buscar = ''; sel = selE = null; pintar(); });
 cargar().then(() => { if (cod && dentro) registrar({ codigo: cod[1] }); });
+
+
+// ---------- deshacer lo guardado en las fichas de empresa (boton del aviso o Ctrl+Z) ----------
+const pila = [];
+function etiqueta(el) {
+  const l = el.labels?.[0];
+  const t = l ? [...l.childNodes].filter((n) => n.nodeType === 3 || n.tagName === 'SPAN').map((n) => n.textContent).join(' ') : el.name;
+  return t.replace(/\s+/g, ' ').trim().slice(0, 40) || el.name;
+}
+async function deshacer() {
+  const u = pila.pop();
+  if (!u) return toast('No hay nada que deshacer');
+  try {
+    await api('PUT', 'entrevistas/empresa', { id: u.id, ...u.antes });
+    const emp = ee.empresas.find((x) => x.id === u.id);
+    if (emp) for (const [k, v] of Object.entries(u.antes)) emp[k] = k === 'entrevistas' ? (v ? 1 : 0) : k === 'mesas' ? Number(v) : v;
+    if (vista() === 'empresas') { pintarEmps(); if (selE === u.id) pintarEmp(); }
+    document.querySelector('.tabs').outerHTML = pestanas(vistas(), vista());
+    toast(`Deshecho: ${u.nombre}, ${u.emp}${'entrevistas' in u.antes || 'mesas' in u.antes ? '. Si tenía horas quitadas, genera el horario otra vez.' : ''}`);
+  } catch (err) { pila.push(u); toast(err.message || 'No se ha podido deshacer.', true); }
+}
+// en un campo de texto, Ctrl+Z deshace lo que se escribe (lo normal); fuera, lo ultimo guardado
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || vista() !== 'empresas' || !pila.length) return;
+  if (document.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable]')) return;
+  e.preventDefault(); deshacer();
+});
+
+// ---------- tapar partes del CV ----------
+async function taparCv(id) {
+  let r;
+  toast('Preparando el CV');
+  try { r = await api('GET', 'entrevistas/cv/paginas?id=' + id); } catch (err) { return toast(err.message || 'No se ha podido abrir el CV.', true); }
+  document.querySelector('.toast')?.remove();
+  const cajas = [];
+  const g = document.createElement('dialog');
+  g.className = 'tapar';
+  g.innerHTML = `<div class="tap"><h2>Tapar partes del CV</h2><p class="gris peq">Arrastra sobre lo que quieras tapar, por ejemplo el DNI. Pulsa un recuadro negro para quitarlo. Al guardar, lo tapado se borra de verdad (no queda texto debajo) y no se puede deshacer. El resto del CV no cambia. El estudiante y las empresas verán esta versión.${r.paginas.length >= r.max ? ` Solo se pueden tapar las ${r.max} primeras páginas.` : ''}</p>
+  <div class="tap-pags">${r.paginas.map((p, i) => `<div class="tap-p" data-p="${i}" style="aspect-ratio:${p.w}/${p.h}"><img src="${p.img}" alt="Página ${i + 1}" draggable="false"></div>`).join('')}</div>
+  <div class="fila"><button type="button" class="b s" data-cerrar>Cancelar</button><button type="button" class="b" id="tapOk" disabled>Guardar CV tapado</button></div></div>`;
+  document.body.append(g); g.onclose = () => g.remove();
+  g.querySelector('[data-cerrar]').onclick = () => g.close();
+  const ok = g.querySelector('#tapOk');
+  const lugar = (c, d) => Object.assign(d.style, { left: `${c.x * 100}%`, top: `${c.y * 100}%`, width: `${c.w * 100}%`, height: `${c.h * 100}%` });
+  g.querySelectorAll('.tap-p').forEach((pg) => {
+    let ini = null, c, d;
+    const pos = (e) => { const b = pg.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), Math.min(1, Math.max(0, (e.clientY - b.top) / b.height))]; };
+    pg.addEventListener('pointerdown', (e) => {
+      if (e.target.classList.contains('tap-c')) return;
+      e.preventDefault(); pg.setPointerCapture(e.pointerId);
+      ini = pos(e); c = { p: Number(pg.dataset.p), x: ini[0], y: ini[1], w: 0, h: 0 };
+      d = document.createElement('i'); d.className = 'tap-c'; lugar(c, d); pg.append(d);
+    });
+    pg.addEventListener('pointermove', (e) => {
+      if (!ini) return;
+      const [x, y] = pos(e);
+      Object.assign(c, { x: Math.min(ini[0], x), y: Math.min(ini[1], y), w: Math.abs(x - ini[0]), h: Math.abs(y - ini[1]) }); lugar(c, d);
+    });
+    const fin = () => {
+      if (!ini) return; ini = null;
+      if (c.w < 0.005 || c.h < 0.004) { d.remove(); return; }
+      const cc = c, dd = d; cajas.push(cc);
+      dd.title = 'Quitar'; dd.onclick = () => { cajas.splice(cajas.indexOf(cc), 1); dd.remove(); ok.disabled = !cajas.length; };
+      ok.disabled = false;
+    };
+    pg.addEventListener('pointerup', fin); pg.addEventListener('pointercancel', fin);
+  });
+  ok.onclick = async () => {
+    if (!confirm('Lo tapado se borrará del CV para siempre. ¿Guardar?')) return;
+    ok.disabled = true; ok.textContent = 'Guardando';
+    try { await api('POST', 'entrevistas/cv/tapar', { id, version: r.version, cajas }); g.close(); await hacer(async () => {}, 'CV tapado'); } catch (err) { toast(err.message || 'No se ha podido guardar.', true); ok.disabled = false; ok.textContent = 'Guardar CV tapado'; }
+  };
+  g.showModal();
+}

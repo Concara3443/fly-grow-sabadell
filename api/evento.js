@@ -108,6 +108,10 @@ const TABLAS = [
     edicion_id INT UNSIGNED NOT NULL, email VARCHAR(200) NOT NULL,
     entrada_en DATETIME NOT NULL, por VARCHAR(40) NULL,
     PRIMARY KEY (edicion_id, email), FOREIGN KEY (edicion_id) REFERENCES ediciones(id)) ENGINE=InnoDB`,
+  // certificados de quien asistio: al borrar la edicion (purgar) queda solo nombre y codigo, para poder comprobarlos y descargarlos despues
+  `CREATE TABLE IF NOT EXISTS certificados (
+    codigo CHAR(20) NOT NULL PRIMARY KEY, nombre VARCHAR(160) NOT NULL, edicion VARCHAR(80) NOT NULL, fecha DATE NOT NULL,
+    lang CHAR(2) NOT NULL DEFAULT 'es') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
   // encuesta anonima: no se guarda quien responde. datos = { id de pregunta: respuesta }
   'CREATE TABLE IF NOT EXISTS encuestas (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, edicion_id INT UNSIGNED NOT NULL, dia DATE NOT NULL, FOREIGN KEY (edicion_id) REFERENCES ediciones(id)) ENGINE=InnoDB',
   'ALTER TABLE encuestas ADD COLUMN IF NOT EXISTS datos MEDIUMTEXT NULL, DROP COLUMN IF EXISTS general, DROP COLUMN IF EXISTS entrevistas, DROP COLUMN IF EXISTS volver, DROP COLUMN IF EXISTS gustado, DROP COLUMN IF EXISTS mejorar',
@@ -161,6 +165,7 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
   }
 
   const abiertaEncuesta = (ed) => !!ed && ed.encuesta_estado !== 'cerrada' && (ed.encuesta_estado === 'abierta' || (hoy() > ed.fecha && hoy() <= new Date(Date.parse(ed.fecha) + 31 * 86400000).toISOString().slice(0, 10)));
+  const encHecha = (req, ed) => new RegExp(`(?:^|;\\s*)fyg_enc=${ed.id}(?:;|$)`).test(req.headers.cookie || "");
 
   const empresasEnc = async (ed) => (preguntasDe(ed).some((p) => p.tipo === 'empresa') ? (await q("SELECT DISTINCT nombre FROM empresas WHERE edicion_id = ? AND estado = 'confirmada' ORDER BY nombre", [ed.id])).map((x) => x.nombre) : []);
 
@@ -175,6 +180,25 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
         WHERE e.edicion_id = ? ORDER BY m.fecha, c.id`, [ed.id]),
     };
   }
+
+  // reparto automatico (boton Generar del panel y tarea diaria, ver recordatorios.js)
+  async function generar(ed) {
+    const d = await datosHorario(ed);
+    if (d.turnos.some((t) => t.estado !== 'prevista')) throw fallo(409, 'Ya hay entrevistas hechas. Cambia los huecos a mano.');
+    const n = d.horas.length;
+    const pares = [];
+    const fuera = [];
+    for (const e of d.empresas) {
+      const suyas = d.pedidas.filter((x) => x.empresa_id === e.id);
+      // primero las que pidio antes; lo que no cabe en sus mesas se queda fuera
+      suyas.forEach((x, i) => (i < n * e.mesas ? pares.push({ empresa: e.id, mesa: (i % e.mesas) + 1, candidato: x.candidato_id }) : fuera.push({ empresa: e.id, candidato: x.candidato_id })));
+    }
+    const r = repartir(pares, n);
+    await q("DELETE t FROM turnos t JOIN empresas e ON e.id = t.empresa_id WHERE e.edicion_id = ? AND t.estado = 'prevista'", [ed.id]);
+    for (const x of r.dentro) await q('INSERT INTO turnos (empresa_id, candidato_id, mesa, inicio) VALUES (?, ?, ?, ?)', [x.empresa, x.candidato, x.mesa, d.horas[x.hueco]]);
+    return { puestas: r.dentro.length, fuera: fuera.length + r.fuera.length };
+  }
+  module.exports.generarHorario = generar;
 
   async function informe(id) {
     const [e] = await q('SELECT e.*, d.nombre AS edicion, d.fecha AS fecha_edicion FROM empresas e JOIN ediciones d ON d.id = e.edicion_id WHERE e.id = ?', [id]);
@@ -218,10 +242,13 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
     'GET /certificado': async (req, res, url) => {
       limite(req, 600);
       const c = url.searchParams.get('c') || '';
-      const x = await asistente(c);
+      const v = await asistente(c);
+      // de ediciones ya borradas queda la copia minima de certificados
+      const [g] = v || !CODIGO.test(c) ? [] : await q('SELECT nombre, edicion, fecha, lang FROM certificados WHERE codigo = ?', [c]);
+      const x = v ? { nombre: v.r.nombre, edicion: v.ed.nombre, fecha: v.ed.fecha, lang: v.r.lang } : g;
       if (!x) throw fallo(404, 'No hay ningún certificado con ese código');
-      if (!url.searchParams.get('pdf')) return { nombre: x.r.nombre, edicion: x.ed.nombre, fecha: x.ed.fecha };
-      const pdf = await turno(() => certificadoPdf({ nombre: x.r.nombre, edicion: x.ed.nombre, fecha: x.ed.fecha, codigo: c, lang: x.r.lang }));
+      if (!url.searchParams.get('pdf')) return { nombre: x.nombre, edicion: x.edicion, fecha: x.fecha };
+      const pdf = await turno(() => certificadoPdf({ nombre: x.nombre, edicion: x.edicion, fecha: x.fecha, codigo: c, lang: x.lang }));
       res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Length': pdf.length, 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="certificado-flyandgrow.pdf"' });
       res.end(pdf);
     },
@@ -236,14 +263,15 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
     },
 
     // ---------- encuesta ----------
-    'GET /encuesta': async () => {
+    'GET /encuesta': async (req) => {
       const ed = await edicionActiva();
-      return ed ? { abierta: abiertaEncuesta(ed), nombre: ed.nombre, preguntas: preguntasDe(ed), empresas: await empresasEnc(ed) } : { abierta: false, preguntas: [], empresas: [] };
+      return ed ? { abierta: abiertaEncuesta(ed), hecha: encHecha(req, ed), nombre: ed.nombre, preguntas: preguntasDe(ed), empresas: await empresasEnc(ed) } : { abierta: false, preguntas: [], empresas: [] };
     },
-    'POST /encuesta': async (req) => {
+    'POST /encuesta': async (req, res) => {
       limite(req, 400);
       const ed = await edicionActiva();
       if (!abiertaEncuesta(ed)) throw fallo(409, 'La encuesta no está abierta');
+      if (encHecha(req, ed)) throw fallo(409, 'Ya has respondido');
       const d = await leerJson(req);
       if (d.web) return { ok: true };
       // tope diario: la encuesta es anonima y nadie puede llenarla de respuestas falsas
@@ -262,6 +290,8 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
       }
       if (!Object.keys(datos).length) throw fallo(400, 'Faltan respuestas');
       await q('INSERT INTO encuestas (edicion_id, datos, dia) VALUES (?, ?, ?)', [ed.id, JSON.stringify(datos), hoy()]);
+      // para no responder dos veces desde el mismo navegador (ademas de localStorage). Solo lleva el numero de edicion: sigue anonima
+      res.setHeader('Set-Cookie', `fyg_enc=${ed.id}; Path=/api/encuesta; Max-Age=${60 * 86400}; HttpOnly; Secure; SameSite=Lax`);
       return { ok: true };
     },
     'GET /admin/api/entrevistas/encuesta': async (req, res, url) => {
@@ -336,23 +366,7 @@ module.exports.rutas = ({ q, fallo, leerJson, idDe, hoy, limite, candidato, empr
       const r = await q(`DELETE t FROM turnos t JOIN empresas e ON e.id = t.empresa_id WHERE e.edicion_id = ? AND t.estado = 'prevista' AND t.inicio NOT IN (${validas.map(() => '?').join(',')})`, [ed.id, ...validas]);
       return { quitadas: r.affectedRows };
     },
-    'POST /admin/api/entrevistas/horario/generar': async (req) => {
-      const ed = await edicionDe((await leerJson(req)).ed);
-      const d = await datosHorario(ed);
-      if (d.turnos.some((t) => t.estado !== 'prevista')) throw fallo(409, 'Ya hay entrevistas hechas. Cambia los huecos a mano.');
-      const n = d.horas.length;
-      const pares = [];
-      const fuera = [];
-      for (const e of d.empresas) {
-        const suyas = d.pedidas.filter((x) => x.empresa_id === e.id);
-        // primero las que pidio antes; lo que no cabe en sus mesas se queda fuera
-        suyas.forEach((x, i) => (i < n * e.mesas ? pares.push({ empresa: e.id, mesa: (i % e.mesas) + 1, candidato: x.candidato_id }) : fuera.push({ empresa: e.id, candidato: x.candidato_id })));
-      }
-      const r = repartir(pares, n);
-      await q("DELETE t FROM turnos t JOIN empresas e ON e.id = t.empresa_id WHERE e.edicion_id = ? AND t.estado = 'prevista'", [ed.id]);
-      for (const x of r.dentro) await q('INSERT INTO turnos (empresa_id, candidato_id, mesa, inicio) VALUES (?, ?, ?, ?)', [x.empresa, x.candidato, x.mesa, d.horas[x.hueco]]);
-      return { puestas: r.dentro.length, fuera: fuera.length + r.fuera.length };
-    },
+    'POST /admin/api/entrevistas/horario/generar': async (req) => generar(await edicionDe((await leerJson(req)).ed)),
     // poner (candidato) o vaciar un hueco a mano
     'PUT /admin/api/entrevistas/horario/turno': async (req) => {
       const d = await leerJson(req);

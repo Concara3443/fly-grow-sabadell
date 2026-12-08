@@ -41,12 +41,14 @@ function crearApi(base) {
     return (res.headers.get('Content-Type') || '').includes('json') ? res.json() : res.blob();
   };
 }
-function toast(texto, mal) {
+// accion: [texto del boton, funcion], por ejemplo Deshacer
+function toast(texto, mal, accion) {
   document.querySelector('.toast')?.remove();
   const d = document.createElement('div');
   d.className = 'toast' + (mal ? ' mal' : ''); d.setAttribute('role', mal ? 'alert' : 'status'); d.textContent = texto;
+  if (accion) { const b = document.createElement('button'); b.type = 'button'; b.textContent = accion[0]; b.onclick = () => { d.remove(); accion[1](); }; d.append(b); }
   document.body.append(d);
-  setTimeout(() => d.remove(), mal ? 7000 : 3500);
+  setTimeout(() => d.remove(), accion ? 9000 : mal ? 7000 : 3500);
 }
 const fecha = (v, op) => new Intl.DateTimeFormat(idioma, op || { day: 'numeric', month: 'long' }).format(new Date(/^\d{4}-\d\d-\d\d$/.test(v) ? v + 'T12:00:00' : v));
 const cuando = (v) => fecha(v, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -181,3 +183,32 @@ function puedeSalir() {
   return false;
 }
 const marcarSucio = (sel) => { for (const t of ['input', 'change']) document.addEventListener(t, (e) => { if (e.target.closest?.(sel)) sucio = true; }); };
+
+// ---------- ayuda de los botones ----------
+let nAy = 0;
+// ayuda de cada fila de botones: burbuja al pasar el raton o al enfocar; en movil, una marca en la esquina del ultimo boton
+function ayudas() {
+  document.body.querySelectorAll('p.nota:not([data-q]), ul.lis:not([data-q])').forEach((h) => {
+    h.dataset.q = '1';
+    const fila = h.previousElementSibling;
+    if (!fila?.matches('.fila, .filtros')) return; // sueltas: se quedan a la vista
+    h.id ||= `ay${++nAy}`; h.classList.add('pop'); h.setAttribute('role', 'tooltip');
+    fila.classList.add('conayuda'); fila.append(h);
+    fila.querySelectorAll('button, a, select, input').forEach((b) => b.setAttribute('aria-describedby', h.id));
+    const q = document.createElement('button');
+    q.type = 'button'; q.className = 'q'; q.setAttribute('aria-label', 'Qué hace'); q.setAttribute('aria-expanded', 'false'); q.setAttribute('aria-controls', h.id);
+    q.onclick = (ev) => { ev.stopPropagation(); const a = fila.classList.toggle('abierta'); q.setAttribute('aria-expanded', String(a)); };
+    fila.append(q); colocar(fila);
+  });
+}
+// la marca va pegada a la esquina superior derecha del ultimo boton de la fila
+function colocar(fila) {
+  const q = fila.querySelector(':scope > .q'), bs = [...fila.querySelectorAll(':scope > button:not(.q), :scope > a, :scope > label, :scope > select, :scope > input:not([type=hidden])')].filter((b) => b.offsetParent);
+  const b = bs.at(-1); if (!q || !b) return;
+  q.style.left = `${b.offsetLeft + b.offsetWidth - 9}px`; q.style.top = `${b.offsetTop - 7}px`;
+}
+addEventListener('resize', () => document.querySelectorAll('.conayuda').forEach(colocar));
+document.addEventListener('click', (e) => { document.querySelectorAll('.conayuda.abierta').forEach((f) => { if (!f.contains(e.target)) { f.classList.remove('abierta'); f.querySelector('.q')?.setAttribute('aria-expanded', 'false'); } }); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.conayuda.abierta').forEach((f) => f.classList.remove('abierta')); });
+new MutationObserver(ayudas).observe(document.body, { childList: true, subtree: true });
+

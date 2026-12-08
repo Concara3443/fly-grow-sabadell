@@ -13,6 +13,9 @@ const store = require('./store');
 const correos = require('./emails');
 const { sendWithRetry, reserva } = require('./mailer');
 const { leerCv } = require('./leercv');
+const { paginas: paginasCv, tapar: taparCv, MAX_PAG } = require('./tapar');
+
+let taparOcupado = false; // una conversion a la vez: cada una ocupa memoria
 const evento = require('./evento');
 const cuentas = require('./cuentas');
 const excel = require('./excel');
@@ -199,6 +202,8 @@ async function quien(req, tipo) {
     const [x] = h ? await q(`SELECT ${tipo}_id AS id, org FROM sesiones WHERE token_hash = ? AND exp > UTC_TIMESTAMP() AND ${tipo}_id IS NOT NULL`, [h]) : [];
     if (!x) throw fallo(401, 'Enlace no valido');
     req.org = x.org || null;
+    // mientras se use no caduca: 24 h desde el ultimo uso (antes cortaba a las 24 h de entrar aunque se estuviera usando)
+    if (!x.org) await q('UPDATE sesiones SET exp = UTC_TIMESTAMP() + INTERVAL 24 HOUR WHERE token_hash = ? AND recordada = 0 AND exp < UTC_TIMESTAMP() + INTERVAL 23 HOUR', [h]);
     return x.id;
   }
   let [x] = tipo === 'candidato'
@@ -530,6 +535,8 @@ const RUTAS = {
     const st = /(?:^|;\s*)fyg_li=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '');
     const limpiar = 'fyg_li=; Path=/api/entrevistas/linkedin; Max-Age=0; HttpOnly; Secure; SameSite=Lax';
     res.setHeader('Set-Cookie', limpiar);
+    // la persona pulso Cancelar en LinkedIn: no es un fallo
+    if (/^user_cancelled/.test(url.searchParams.get('error') || '')) return ir('cancelado');
     if (!st || st[1] !== url.searchParams.get('state') || !url.searchParams.get('code')) return ir('error');
     let u;
     try {
@@ -679,6 +686,18 @@ const RUTAS = {
     return { ok: true };
   },
 
+  // la empresa pide otro paquete: queda en sus notas internas y avisa al equipo. Lo cambia la organizacion en la ficha
+  'POST /entrevistas/empresa/paquete': async (req) => {
+    const { e } = await empresa(req, false);
+    const d = await leerJson(req);
+    if (!PAQUETES.includes(d.paquete) || !d.paquete || d.paquete === 'Por decidir') throw fallo(400, 'Paquete no válido');
+    const nota = texto(d.nota, 500, false);
+    const linea = `${hoy()}: pide pasar de ${e.paquete || 'sin paquete'} a ${d.paquete}${nota ? `. ${nota}` : ''}`;
+    await q("UPDATE empresas SET notas = LEFT(CONCAT_WS('\n', NULLIF(notas, ''), ?), 2000) WHERE id = ?", [linea, e.id]);
+    aviso('empresas', e.nombre, `Pide cambiar al paquete ${d.paquete}.${nota ? ` ${nota}` : ''} Cámbialo en su ficha y confírmaselo por correo.`, `${URLS.equipo}#empresas`);
+    return { ok: true };
+  },
+
   // datos que necesita la organizacion: asistentes, stand, ponencia
   'PUT /entrevistas/empresa/logistica': async (req) => {
     const { e } = await empresa(req, false);
@@ -794,6 +813,29 @@ const RUTAS = {
     if (!f) throw fallo(404, 'Sin CV');
     await q("INSERT INTO accesos (empresa, candidato_id, usuario, fecha) VALUES ('Organización', ?, ?, UTC_TIMESTAMP())", [f.id, req.panel]);
     mandarCv(res, f, `cv-${f.id}.pdf`);
+  },
+
+  // tapar partes del CV (DNI, datos que sobran): paginas para marcar y el CV nuevo, con lo de debajo borrado y el resto como texto (MuPDF). No se puede deshacer
+  'GET /admin/api/entrevistas/cv/paginas': async (req, res, url) => {
+    const [f] = await q('SELECT id, cv, version FROM candidatos WHERE id = ? AND cv IS NOT NULL AND consent_en IS NOT NULL', [idDe(url.searchParams.get('id'))]);
+    if (!f) throw fallo(404, 'Sin CV');
+    if (taparOcupado) throw fallo(503, 'Ocupado, prueba en un momento');
+    taparOcupado = true;
+    try { return { version: f.version, max: MAX_PAG, paginas: await paginasCv(descifrar(f.cv, f.id)) }; } finally { taparOcupado = false; }
+  },
+  'POST /admin/api/entrevistas/cv/tapar': async (req) => {
+    const d = await leerJson(req);
+    const [f] = await q('SELECT id, cv FROM candidatos WHERE id = ? AND version = ? AND cv IS NOT NULL AND consent_en IS NOT NULL', [idDe(d.id), idDe(d.version)]);
+    if (!f) throw fallo(409, 'El perfil ha cambiado. Vuelve a abrirlo.');
+    if (taparOcupado) throw fallo(503, 'Ocupado, prueba en un momento');
+    taparOcupado = true;
+    let pdf;
+    try { pdf = await taparCv(descifrar(f.cv, f.id), d.cajas); } finally { taparOcupado = false; }
+    // mismo estado: solo cambia el CV. La version sube para que nadie apruebe con la vista anterior
+    const r = await q('UPDATE candidatos SET cv = ?, version = version + 1 WHERE id = ? AND version = ?', [cifrar(pdf, f.id), f.id, idDe(d.version)]);
+    if (!r.affectedRows) throw fallo(409, 'El perfil ha cambiado. Vuelve a abrirlo.');
+    console.log(`panel: ${req.panel} tapa partes del CV ${f.id}`);
+    return { ok: true };
   },
 
   // la version evita aprobar algo que el estudiante ha cambiado mientras se revisaba
@@ -914,6 +956,14 @@ async function purgar(dia = hoy()) {
   await q('DELETE FROM sesiones WHERE exp < UTC_TIMESTAMP()');
   const a = await q('DELETE c FROM candidatos c JOIN ediciones d ON d.id = c.edicion_id WHERE d.borrado <= ?', [dia]);
   const b = await q('DELETE e FROM empresas e JOIN ediciones d ON d.id = e.edicion_id WHERE d.borrado <= ?', [dia]);
+  // antes de borrar la asistencia, la copia minima para que los certificados se puedan seguir comprobando (ver evento.js)
+  for (const ed of await q('SELECT DISTINCT d.id, d.nombre, d.fecha FROM asistencia a JOIN ediciones d ON d.id = a.edicion_id WHERE d.borrado <= ?', [dia])) {
+    const ins = new Map(store.inscritos().map((r) => [r.email.trim().toLowerCase(), r]));
+    for (const { email } of await q('SELECT email FROM asistencia WHERE edicion_id = ?', [ed.id])) {
+      const r = ins.get(email);
+      if (r) await q('INSERT IGNORE INTO certificados (codigo, nombre, edicion, fecha, lang) VALUES (?, ?, ?, ?, ?)', [evento.codigoEntrada(ed.id, email), String(r.nombre).slice(0, 160), ed.nombre, ed.fecha, r.lang === 'ca' ? 'ca' : 'es']);
+    }
+  }
   const d = await q('DELETE a FROM asistencia a JOIN ediciones d ON d.id = a.edicion_id WHERE d.borrado <= ?', [dia]);
   const c = await q('DELETE FROM candidatos WHERE (consent_en IS NULL OR cv IS NULL) AND creado_en < UTC_TIMESTAMP() - INTERVAL 30 DAY');
   // inscripciones y solicitudes: seis meses despues de cada congreso (privacidad/). Solo las de antes de un mes despues del dia

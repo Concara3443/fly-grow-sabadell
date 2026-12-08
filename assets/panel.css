@@ -241,3 +241,45 @@ code{font-size:15px;overflow-wrap:anywhere}
 @media(max-width:560px){.marcha li:not(.ya) span{display:none}.marcha .ya{flex:3}}
 .vh{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .botones{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+/* aviso con boton (Deshacer) */
+.toast{display:flex;align-items:center;gap:14px;width:max-content}.toast button{background:none;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:4px;padding:4px 10px;font:inherit;font-weight:600;cursor:pointer}
+/* campo recien guardado */
+.guardado{outline:2px solid var(--verde);outline-offset:1px}
+/* ayuda de cada fila de botones: burbuja al pasar el raton (ordenador) o marca en la esquina (movil) */
+.conayuda{position:relative}
+.pop{position:absolute;left:0;top:calc(100% + 8px);z-index:30;max-width:min(460px,100%);margin:0;padding:10px 12px;background:var(--tinta);color:#fff;border-radius:6px;font-size:14px;line-height:1.45;box-shadow:0 6px 20px rgba(22,36,47,.22);opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .15s,transform .15s,visibility 0s .15s;pointer-events:none}
+.pop::before{content:"";position:absolute;left:18px;top:-5px;width:10px;height:10px;background:var(--tinta);transform:rotate(45deg)}
+ul.pop{list-style:none;padding-left:12px}ul.pop li{margin:2px 0}
+.pop a{color:#cfe3f7}
+@media (hover:hover){.conayuda:hover:not(:has(input:focus,select:focus))>.pop{transition-delay:.45s,.45s,0s;opacity:1;visibility:visible;transform:none}}
+.conayuda:has(button:not(.q):focus-visible,a:focus-visible)>.pop,.conayuda.abierta>.pop{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.conayuda.abierta>.pop{pointer-events:auto}
+.q{position:absolute;z-index:2;width:18px;height:18px;padding:0;border-radius:50%;border:2px solid var(--sup);background:var(--gris);color:#fff;font:700 10px/1 Barlow,sans-serif;cursor:pointer;display:grid;place-items:center}
+.q::before{content:"i";font-style:italic}
+.q::after{content:"";position:absolute;inset:-12px}
+.q:hover,.q[aria-expanded=true]{background:var(--marca)}
+@media (hover:hover){.q{opacity:.55}.conayuda:hover .q{opacity:1}}
+/* tapar partes del CV */
+dialog.tapar{width:min(920px,calc(100vw - 24px))}
+.tapar .tap{padding:20px;display:grid;gap:14px}
+.tap-pags{overflow:auto;max-height:calc(100svh - 260px);display:grid;gap:14px;padding:12px;background:var(--fondo);border-radius:6px}
+.tap-p{position:relative;touch-action:none;cursor:crosshair;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);user-select:none;-webkit-user-select:none}
+.tap-p img{width:100%;height:100%;display:block;pointer-events:none}
+.tap-c{position:absolute;background:#000;cursor:pointer;outline:2px solid var(--rojo)}
+
+/* pedir otro paquete: tarjetas con lo que incluye cada uno */
+.paqs{border:0;padding:0;margin:0 0 12px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.paqs legend{font-size:14.5px;color:var(--gris);margin-bottom:8px;padding:0}
+.paq{position:relative;display:block;border:1px solid var(--linea);border-radius:6px;padding:12px 14px 10px 42px;cursor:pointer;background:var(--sup)}
+.paq input{position:absolute;left:14px;top:14px;width:18px;height:18px;margin:0;accent-color:var(--marca)}
+.paq:has(input:checked){border-color:var(--marca);box-shadow:0 0 0 1px var(--marca) inset}
+.pq-cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pq-cab small{color:var(--gris);font-size:13.5px}
+.paq ul{list-style:none;padding:0;margin:8px 0 0;font-size:14.5px;line-height:1.35}
+.paq li{padding-left:20px;position:relative;margin:4px 0}
+.paq li.si::before{content:"✓";position:absolute;left:2px;color:var(--verde);font-weight:700}
+.paq li.no{color:#8a9299}
+.paq li.no::before{content:"–";position:absolute;left:4px}
+.paq em{font-style:normal;font-size:12.5px;font-weight:600;padding:1px 6px;border-radius:9px;margin-left:4px;white-space:nowrap}
+.paq em.gana{background:var(--verde-f);color:#00602A}.paq em.pierde{background:var(--rojo-f);color:var(--rojo)}

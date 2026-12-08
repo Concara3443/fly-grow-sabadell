@@ -14,7 +14,7 @@ let hecha; try { hecha = localStorage.getItem('fygEncuesta'); } catch {}
 const gracias = () => pag(`<p class="vacio"><b>${_('Gracias', 'Gràcies')}</b>${_('Nos ayuda a preparar la próxima edición.', 'Ens ajuda a preparar la propera edició.')}</p>`);
 api('GET', 'encuesta').then((x) => {
   if (!x.abierta && !previa) return pag(`<p class="vacio"><b>${_('La encuesta no está abierta', "L'enquesta no està oberta")}</b>${_('Se abre después del congreso.', "S'obre després del congrés.")}</p>`);
-  if (hecha === x.nombre && !previa) return gracias();
+  if ((x.hecha || hecha === x.nombre) && !previa) return gracias();
   pag(`${previa ? `<p class="aviso pendiente">${_('Vista previa. No se envía.', 'Vista prèvia. No s’envia.')}</p>` : ''}<div class="tit"><div><h1>${_('¿Qué te ha parecido?', 'Què t’ha semblat?')}</h1><p class="gris">${esc(x.nombre)}. ${_('Es anónima y se tarda un par de minutos.', 'És anònima i es triga un parell de minuts.')}</p></div></div><form id="f" class="blo"><div class="in" style="display:grid;gap:24px">${x.preguntas.map((p) => campo(p, x.empresas)).join('')}
   <div aria-hidden="true" style="position:absolute;left:-9999px"><input name="_web" tabindex="-1" autocomplete="off"></div>
   <div><button class="b" ${previa ? 'disabled' : ''}>${_('Enviar', 'Enviar')}</button></div></div></form>`);
@@ -22,6 +22,6 @@ api('GET', 'encuesta').then((x) => {
     e.preventDefault(); if (previa) return;
     const b = e.target.querySelector('button'), fd = new FormData(e.target), r = {}; b.disabled = true;
     for (const p of x.preguntas) { const v = fd.get(p.id); if (v) r[p.id] = ['nota', 'opcion'].includes(p.tipo) ? Number(v) : v; }
-    try { await api('POST', 'encuesta', { r, web: fd.get('_web') }); try { localStorage.setItem('fygEncuesta', x.nombre); } catch {} gracias(); scrollTo(0, 0); } catch (err) { b.disabled = false; toast(err.status === 400 ? _('Falta alguna respuesta.', 'Falta alguna resposta.') : _('No se ha podido enviar. Prueba de nuevo.', "No s'ha pogut enviar. Torna-ho a provar."), true); }
+    try { await api('POST', 'encuesta', { r, web: fd.get('_web') }); try { localStorage.setItem('fygEncuesta', x.nombre); } catch {} gracias(); scrollTo(0, 0); } catch (err) { b.disabled = false; if (err.status === 409) return gracias(); toast(err.status === 400 ? _('Falta alguna respuesta.', 'Falta alguna resposta.') : _('No se ha podido enviar. Prueba de nuevo.', "No s'ha pogut enviar. Torna-ho a provar."), true); }
   };
 }, () => pag(`<p class="vacio">${_('No se ha podido cargar.', "No s'ha pogut carregar.")}</p>`));

@@ -37,8 +37,9 @@ function vInicio() {
   return `<main class="est"><div class="tit"><div><h1>${esc(e.nombre)}</h1><p class="gris">${esc(d.edicion.nombre)}</p></div></div>
   ${hecho ? `<p class="aviso aprobado" role="status">${hecho}</p>` : ''}${s ? `<div class="sig"><div><small>${_('Ahora', 'Ara')}</small><b>${s.g}</b><p>${s.q}</p></div>${s.b && !s.espera ? `<a class="b" href="#${s.v}">${s.b}</a>` : ''}</div>` : `<div class="sig"><div><b>${_('Gracias por participar', 'Gràcies per participar')}</b><p>${_('Su informe está disponible.', 'El seu informe està disponible.')}</p></div><a class="b" href="#informe">${_('Ver informe', 'Veure informe')}</a></div>`}
   ${listaPasos(ps.map((x) => ({ ...x, l: x.b && x.v ? (x.ok ? _('Ver o cambiar', 'Veure o canviar') : _('Abrir', 'Obrir')) : '' })), ya)}
-  <section class="blo"><header><h2>${_('Su paquete', 'El seu paquet')}</h2>${p ? `<b>${esc(e.paquete)}, ${p[0]} € ${_('IVA incluido', 'IVA inclòs')}</b>` : ''}</header><div class="in">${sv.length ? `<ul class="incl">${sv.map((k) => `<li><b>${_(SERVICIOS[k][0], SERVICIOS[k][1])}</b><span class="gris">${_(SERVICIOS[k][2], SERVICIOS[k][3])}</span></li>`).join('')}</ul>` : _('Aún no tiene un paquete asignado. Escríbanos y lo resolvemos.', 'Encara no té cap paquet assignat. Escrigui’ns i ho resolem.')}<p class="gris" style="margin-top:14px">${_('El pago lo gestiona la UAB.', 'El pagament el gestiona la UAB.')} <a href="${WEB}${_('/condiciones-empresas/', '/ca/condicions-empreses/')}" target="_blank">${_('Condiciones de participación', 'Condicions de participació')}</a></p></div></section>
-  <section class="blo"><header><h2>${_('El día del congreso', 'El dia del congrés')}</h2></header><div class="in"><dl class="dat" style="margin:0"><dt>${_('Fecha', 'Data')}</dt><dd>${esc(fecha(d.edicion.fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</dd><dt>${_('Horario', 'Horari')}</dt><dd>${_('De 15:00 a 20:30', 'De 15:00 a 20:30')}</dd><dt>${_('Lugar', 'Lloc')}</dt><dd>Escola d'Enginyeria UAB, Carrer dels Emprius 2, Sabadell. <a href="https://maps.app.goo.gl/AoXZpFzdLGN8G7he6" target="_blank" rel="noopener">${_('Cómo llegar', 'Com arribar-hi')}</a></dd></dl></div></section></main>`;
+  <section class="blo"><header><h2>${_('Su paquete', 'El seu paquet')}</h2>${p ? `<b>${esc(e.paquete)}, ${p[0]} € ${_('IVA incluido', 'IVA inclòs')}</b>` : ''}</header><div class="in">${sv.length ? `<ul class="incl">${sv.map((k) => `<li><b>${_(SERVICIOS[k][0], SERVICIOS[k][1])}</b><span class="gris">${_(SERVICIOS[k][2], SERVICIOS[k][3])}</span></li>`).join('')}</ul>` : _('Aún no tiene un paquete asignado. Escríbanos y lo resolvemos.', 'Encara no té cap paquet assignat. Escrigui’ns i ho resolem.')}<details class="cambio" style="margin-top:14px"><summary>${_('Pedir otro paquete', 'Demanar un altre paquet')}</summary><form id="fPaq" class="in" style="padding:12px 0 0"><fieldset class="paqs"><legend>${_('Elija el paquete que quieren. En cada uno, lo que incluye y lo que cambia respecto al suyo.', "Triï el paquet que volen. A cada un, el que inclou i el que canvia respecte al seu.")}</legend>${tarjetasPaquete(e)}</fieldset><div class="c"><label for="paqNota">${_('Algo más (opcional)', 'Alguna cosa més (opcional)')}</label><textarea id="paqNota" name="nota" maxlength="500"></textarea></div><button class="b">${_('Enviar petición', 'Enviar la petició')}</button><small style="display:block;margin-top:8px">${_('Nos llega al momento. Lo confirmamos por correo y el cambio se verá aquí.', 'Ens arriba al moment. Ho confirmem per correu i el canvi es veurà aquí.')}</small></form></details>
+<p class="gris" style="margin-top:14px">${_('El pago lo gestiona la UAB.', 'El pagament el gestiona la UAB.')} <a href="${WEB}${_('/condiciones-empresas/', '/ca/condicions-empreses/')}" target="_blank">${_('Condiciones de participación', 'Condicions de participació')}</a></p></div></section>
+  <section class="blo"><header><h2>${_('El día del congreso', 'El dia del congrés')}</h2></header><div class="in"><dl class="dat" style="margin:0"><dt>${_('Fecha', 'Data')}</dt><dd>${esc(fecha(d.edicion.fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</dd><dt>${_('Horario', 'Horari')}</dt><dd>${_('De 15:00 a 20:30', 'De 15:00 a 20:30')}</dd><dt>${_('Lugar', 'Lloc')}</dt><dd><a href="https://maps.app.goo.gl/AoXZpFzdLGN8G7he6" target="_blank" rel="noopener">Escola d'Enginyeria UAB, Carrer dels Emprius 2, Sabadell</a></dd></dl></div></section></main>`;
 }
 // cada bloque se guarda por separado y, al guardar, se abre el siguiente que falte
 let abierto = null;
@@ -72,7 +73,7 @@ async function cargarInforme() { try { const x = await api('GET', 'empresa/infor
 function vAyuda() {
   const f = (k) => esc(fecha(d.edicion[k]));
   return `<main class="est">${atras()}<div class="tit"><h1>${_('Ayuda', 'Ajuda')}</h1></div>` + ayudaHtml([[_('Participación', 'Participació'), [
-    [_('¿Cómo cambio de paquete?', 'Com canvio de paquet?'), _('Escríbanos y lo actualizamos. Lo verá aquí al momento.', "Escrigui'ns i l'actualitzem. Ho veurà aquí de seguida.")],
+    [_('¿Cómo cambio de paquete?', 'Com canvio de paquet?'), _('En Inicio, Su paquete, pulse «Pedir otro paquete». Nos llega al momento; se lo confirmamos por correo y lo verá aquí.', "A Inici, El seu paquet, premi «Demanar un altre paquet». Ens arriba al moment; l'hi confirmem per correu i ho veurà aquí.")],
     [_('¿Cómo se paga?', 'Com es paga?'), _('El pago y la factura los gestiona la UAB, no este panel.', 'El pagament i la factura els gestiona la UAB, no aquest panell.')],
     [_('¿Para qué sirven los preparativos?', 'Per a què serveixen els preparatius?'), _('Para hacer las acreditaciones y montar su stand. Se guardan solos y puede cambiarlos cuando quiera.', 'Per fer les acreditacions i muntar el seu estand. Es desen sols i els pot canviar quan vulgui.')],
     [_('¿Qué formato debe tener el logo?', 'Quin format ha de tenir el logo?'), _('Mejor SVG o PDF vectorial, porque se imprime a gran tamaño.', 'Millor SVG o PDF vectorial, perquè s’imprimeix a gran mida.')],
@@ -201,7 +202,21 @@ for (const t of ['input', 'change']) document.addEventListener(t, (e) => {
   sucio = true; const s = f.querySelector('.auto'); if (s) s.textContent = _('Guardando', 'Desant');
   clearTimeout(relojes.get(f)); relojes.set(f, setTimeout(() => guardarForm(f), 900));
 });
+// tarjetas de paquetes para pedir otro: lo que incluye cada uno y, marcado, lo que gana o pierde respecto al suyo
+function tarjetasPaquete(e) {
+  const mio = PAQUETES[e.paquete]?.[1] || [], tengo = !!PAQUETES[e.paquete];
+  return Object.entries(PAQUETES).filter(([k]) => k !== e.paquete).map(([k, [eur, sv]]) => {
+    const resta = tengo ? eur - PAQUETES[e.paquete][0] : null;
+    const li = (x) => { const si = sv.includes(x), cambia = tengo && si !== mio.includes(x); return `<li class="${si ? 'si' : 'no'}">${esc(_(SERVICIOS[x][0], SERVICIOS[x][1]))}${cambia ? ` <em class="${si ? 'gana' : 'pierde'}">${si ? _('nuevo', 'nou') : _('lo pierde', 'el perd')}</em>` : ''}</li>`; };
+    return `<label class="paq"><input type="radio" name="paquete" value="${esc(k)}" required><span class="pq-cab"><b>${esc(k)}</b><span>${eur} €${resta !== null ? ` <small>${resta > 0 ? '+' : ''}${resta} €</small>` : ''}</span></span><ul>${Object.keys(SERVICIOS).map(li).join('')}</ul></label>`;
+  }).join('');
+}
 app.addEventListener('submit', async (e) => {
+  if (e.target.id === 'fPaq') {
+    e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector('button'); b.disabled = true;
+    try { await api('POST', 'empresa/paquete', { paquete: f.get('paquete'), nota: f.get('nota') }); e.target.closest('details').outerHTML = `<p class="aviso aprobado" style="margin-top:14px">${_('Petición enviada. Le confirmaremos el cambio por correo.', 'Petició enviada. Li confirmarem el canvi per correu.')}</p>`; } catch { b.disabled = false; toast(_('No se ha podido enviar.', "No s'ha pogut enviar."), true); }
+    return;
+  }
   if (!e.target.matches('form.pre,#fic')) return;
   e.preventDefault();
   await guardarPendientes();
