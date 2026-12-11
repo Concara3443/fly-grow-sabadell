@@ -8,7 +8,7 @@ const { promisify } = require('util');
 
 const scrypt = promisify(crypto.scrypt);
 const OPC = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
-const HTPASSWD = process.env.HTPASSWD || path.join(__dirname, '..', '..', 'flyandgrow-auth', 'htpasswd');
+const HTPASSWD = process.env.HTPASSWD || path.join(__dirname, '..', '..', 'auth', 'htpasswd');
 const HORAS = 12;
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const fallo = (status, error) => Object.assign(new Error(error), { status });

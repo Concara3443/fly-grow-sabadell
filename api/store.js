@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-// por defecto, carpeta hermana del repo: fly-grow-sabadell -> fly-grow-sabadell-data
+// por defecto, carpeta hermana del repo: web -> web-data
 const REPO = path.join(__dirname, '..');
 const DATA_DIR = process.env.DATA_DIR || path.join(REPO, '..', `${path.basename(REPO)}-data`);
 fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
